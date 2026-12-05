@@ -63,6 +63,52 @@ body.home-mode .nav{display:grid}
 .home-game-art{overflow:hidden;padding:6px 8px}
 .home-game-art img{display:block;width:100%;height:100%;object-fit:contain;position:relative;z-index:1}
 
+
+/* Full-screen voice room layout */
+body.room-mode{overflow:hidden;height:100dvh}
+body.room-mode .app{width:100%;max-width:520px;height:100dvh;min-height:0;overflow:hidden;padding:8px 14px 12px}
+body.room-mode .nav{display:none!important}
+body.room-mode #room{height:calc(100dvh - 20px);display:flex;flex-direction:column;gap:8px}
+.room-screen-head{height:62px;min-height:62px;display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:8px;position:relative}
+.room-head-btn{height:44px;width:44px;border-radius:50%;border:1px solid #51402a;background:#252329;color:#e8d2a5;font-size:25px}
+.room-head-name{text-align:center;display:flex;flex-direction:column;gap:4px;color:#f1dfbd}
+.room-head-name b{font-size:17px}.room-head-name small{font-size:10px;color:#b7a783}
+.room-live-line{display:flex;justify-content:space-between;color:#b8a77f;font-size:11px;padding:0 10px 5px}
+.room-live-line span:first-child{color:#5bc779}
+.room-screen .power-menu{top:48px;right:auto;left:0}
+.room-full-card{flex:1;min-height:0;border:1px solid rgba(218,174,91,.72);border-radius:27px;background:linear-gradient(180deg,#09090c,#08080a);padding:17px 15px 12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:inset 0 0 25px #000}
+.room-crown{width:82px;height:82px;min-height:82px;margin:0 auto 9px;border-radius:50%;border:3px solid #d6ad55;background:radial-gradient(circle,#3b301d,#17140f);display:grid;place-items:center;box-shadow:0 0 13px #bd8e3d35}
+.room-crown span{font-size:42px;color:#f1cd79}
+.room-full-card h2{font-size:20px;text-align:center;margin:0;color:#f1e4c9}
+.room-welcome{text-align:center;color:#a99a7d;font-size:12px;margin:9px 0 17px}
+.room-seat-grid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:9px;row-gap:15px;direction:rtl}
+.room-seat{background:none;border:0;display:flex;align-items:center;flex-direction:column;gap:5px;padding:0;min-width:0;color:#e3d5b7}
+.room-seat-circle{width:68px;height:68px;border-radius:50%;border:3px solid #45434a;background:#222228;display:grid;place-items:center;font-size:27px;color:#c9c5b9;box-shadow:inset 0 0 12px #0008}
+.room-seat-circle.occupied{border-color:#d3aa55;background:#302719;color:#f2d18a}
+.room-seat b{font-size:13px;font-weight:normal}
+.room-seat small{font-size:11px;color:#a89e8b}
+.room-seat-last{grid-column:3;grid-row:3}
+.room-seat-hint{text-align:center;color:#a99c83;font-size:11px;margin:13px 0 0}
+.room-future-space{flex:1;min-height:22px}
+.room-footer{border-top:1px solid #39342c;margin-top:8px;padding:13px 0 0;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;text-align:center}
+.room-footer button{background:none;color:#c7b88f;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px}
+.room-footer button span{font-size:25px}
+.room-footer .room-mic-main{justify-self:center;width:82px;height:82px;border-radius:50%;border:2px solid #d2aa57;background:radial-gradient(circle,#4a391d,#17120b);color:#f2d18b;justify-content:center;margin-top:-7px;box-shadow:0 0 13px #b8863544}
+.room-footer .room-mic-main span{font-size:30px}
+.room-footer small{font-size:11px}
+@media(max-height:760px){
+ .room-full-card{padding:12px 12px 9px}
+ .room-crown{width:65px;height:65px;min-height:65px;margin-bottom:6px}
+ .room-crown span{font-size:34px}
+ .room-full-card h2{font-size:18px}
+ .room-welcome{margin:6px 0 11px}
+ .room-seat-grid{row-gap:9px}
+ .room-seat-circle{width:57px;height:57px}
+ .room-seat-hint{margin-top:8px}
+ .room-footer{padding-top:8px}
+ .room-footer .room-mic-main{width:70px;height:70px}
+}
+@media(min-height:850px){.room-seat-grid{row-gap:18px}.room-seat-circle{width:74px;height:74px}}
 </style></head>
 <body class="auth-mode auth-login-mode"><main class="app">
 <section id="login" class="screen active"><div class="auth-screen"><div class="auth-brand"><div class="auth-emblem" aria-label="Hala Manoply logo"><img class="auth-logo" src="file_00000000d2988210abeddf3dbb8ce725.png" alt="HALA MANOPLY"></div><h1>HALA MANOPLY</h1><p>WORLD OF GAMES</p></div><div class="auth-card"><h2>تسجيل الدخول</h2><p class="auth-desc">سجّل دخولك وارجع إلى عالم التحديات.</p><form onsubmit="demoLogin(event)"><label class="auth-field" for="loginEmail">البريد الإلكتروني</label><input class="auth-input" id="loginEmail" type="email" placeholder="example@email.com" autocomplete="email" required><label class="auth-field" for="loginPassword">كلمة المرور</label><input class="auth-input" id="loginPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" minlength="6" required><button class="auth-submit" type="submit">دخول إلى حسابي</button></form><button class="guest-submit" type="button" onclick="guestLogin()">دخول كزائر　←</button><div class="auth-links"><button class="auth-link" onclick="authGo('forgot')">نسيت كلمة المرور؟</button><button class="auth-link" onclick="authGo('register')">إنشاء حساب جديد</button></div><div id="loginMessage" class="auth-message"></div></div><p class="auth-note">بتسجيل الدخول أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p></div></section>
@@ -84,7 +130,36 @@ body.home-mode .nav{display:grid}
 </div>
 </section>
 <section id="rooms" class="screen"><header class="top"><button class="back" onclick="go('home')">رجوع</button><div class="brand-title">الغرف</div><div class="avatar" onclick="go('profile')">👤</div></header><div class="section-title">رومات المجتمع</div><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>روم الأصدقاء</b><div class="notice">غرفة عامة · نموذج عرض</div></div><button class="gold-btn" style="width:auto;padding:10px 18px" onclick="enterRoom('روم الأصدقاء')">دخول</button></div></div><div id="createdRooms"></div><button class="gold-btn" onclick="createRoom()">＋ إنشاء غرفة</button><p class="notice">أنشئ غرفة باسمك، ثم ادعُ أصدقاءك للانضمام. الاتصال والمزامنة الفعلية تحتاج خادماً.</p></section>
-<section id="room" class="screen"><div class="room-head"><div class="power-wrap"><button class="power" onclick="togglePower()">⏻</button><div class="power-menu" id="powerMenu"><button onclick="saveRoom()">▣　حفظ الغرفة</button><button onclick="leaveRoom()">⇥　مغادرة الغرفة</button></div></div><div class="room-title"><span id="activeRoomName">روم الأصدقاء</span><br><small style="font-size:10px;color:#b99a67">ID: 48273</small></div><div class="avatar" onclick="go('profile')">👤</div></div><div class="room-panel"><div class="room-info"><span>🟢 1 / 7 متصلين</span><span>المالك: Omar</span></div><div class="seats"><div class="seat owner"><div class="seat-face">♛</div><div class="seat-name">Omar · المالك</div><div class="seat-state">🎙 المايك مفتوح</div></div><div class="seat-row"><div class="seat"><div class="seat-face">🎙</div><div class="seat-name">مقعد 2</div><div class="seat-state">اضغط للجلوس</div></div><div class="seat"><div class="seat-face">🎙</div><div class="seat-name">مقعد 3</div><div class="seat-state">اضغط للجلوس</div></div><div class="seat"><div class="seat-face">🎙</div><div class="seat-name">مقعد 4</div><div class="seat-state">اضغط للجلوس</div></div></div><div class="seat-row"><div class="seat"><div class="seat-face">🎙</div><div class="seat-name">مقعد 5</div><div class="seat-state">اضغط للجلوس</div></div><div class="seat"><div class="seat-face">🎙</div><div class="seat-name">مقعد 6</div><div class="seat-state">اضغط للجلوس</div></div><div class="seat"><div class="seat-face">🎙</div><div class="seat-name">مقعد 7</div><div class="seat-state">اضغط للجلوس</div></div></div></div><div class="seat-spacer"></div><div class="room-upgrade-space"><span style="font-size:23px">✦</span><b>مساحة تطوير الغرفة</b><small>توسعة عدد المايكات مستقبلاً</small></div></div><div class="room-tools"><button class="round-tool" onclick="openTools()">🎮<div style="font-size:9px">الألعاب</div></button><button class="round-tool" onclick="toggleMusic(this)">♫<div style="font-size:9px">موسيقى</div></button><button class="round-tool" onclick="alert('المايك: تشغيل / إيقاف تجريبي')">🎙<div style="font-size:9px">المايك</div></button></div><div class="room-bottom"><button class="small-btn" onclick="alert('الهدايا')">🎁</button><input class="chat-input" placeholder="قل شيئاً..."><button class="small-btn" onclick="alert('إرسال تجريبي')">➤</button></div></section>
+<section id="room" class="screen room-screen">
+<header class="room-screen-head">
+ <button class="room-head-btn" onclick="togglePower()">⋯</button>
+ <div class="room-head-name"><b id="activeRoomName">روم الأصدقاء</b><small>ID: 48273</small></div>
+ <button class="room-head-btn" onclick="go('rooms')">☰</button>
+ <div class="power-menu" id="powerMenu"><button onclick="saveRoom()">▣　حفظ الغرفة</button><button onclick="leaveRoom()">⇥　مغادرة الغرفة</button></div>
+</header>
+<div class="room-live-line"><span>🟢 مباشر</span><span>متصل 1 / 7</span></div>
+<div class="room-full-card">
+ <div class="room-crown"><span>♛</span></div>
+ <h2>مجلس الملوك</h2>
+ <p class="room-welcome">أهلاً بكم في الغرفة الصوتية</p>
+ <div class="room-seat-grid">
+  <button class="room-seat" onclick="toggleSeat(3)"><span class="room-seat-circle" id="seatCircle3">♩</span><b>3</b><small id="seatState3">فارغ</small></button>
+  <button class="room-seat" onclick="toggleSeat(2)"><span class="room-seat-circle" id="seatCircle2">♩</span><b>2</b><small id="seatState2">فارغ</small></button>
+  <button class="room-seat" onclick="toggleSeat(1)"><span class="room-seat-circle occupied" id="seatCircle1">♩</span><b>1</b><small id="seatState1">المالك</small></button>
+  <button class="room-seat" onclick="toggleSeat(6)"><span class="room-seat-circle" id="seatCircle6">♩</span><b>6</b><small id="seatState6">فارغ</small></button>
+  <button class="room-seat" onclick="toggleSeat(5)"><span class="room-seat-circle" id="seatCircle5">♩</span><b>5</b><small id="seatState5">فارغ</small></button>
+  <button class="room-seat" onclick="toggleSeat(4)"><span class="room-seat-circle" id="seatCircle4">♩</span><b>4</b><small id="seatState4">فارغ</small></button>
+  <button class="room-seat room-seat-last" onclick="toggleSeat(7)"><span class="room-seat-circle" id="seatCircle7">♩</span><b>7</b><small id="seatState7">فارغ</small></button>
+ </div>
+ <div class="room-seat-hint">اضغط على أي مقعد فارغ لتجربة حجزه</div>
+ <div class="room-future-space"></div>
+ <div class="room-footer">
+  <button onclick="leaveRoom()"><span>⇥</span><small>خروج</small></button>
+  <button class="room-mic-main" id="roomMicBtn" onclick="toggleRoomMic()"><span id="roomMicIcon">♩̸</span><small id="roomMicLabel">المايك مغلق</small></button>
+  <button onclick="toggleRoomChat()"><span>◯</span><small>الدردشة</small></button>
+ </div>
+</div>
+</section>
 <section id="store" class="screen"><header class="top"><div class="brand-title">المتجر</div><div class="wallet"><div class="pill">💎 ∞</div><div class="pill">🪙 ∞</div></div></header><div class="section-title">خصص مظهرك</div><div class="store-grid">
 <div class="store-item"><div class="big">🖼️</div><p>خلفيات الروم</p><small>من 500 جوهرة</small></div><div class="store-item"><div class="big">⭕</div><p>إطارات البروفايل</p><small>من 300 جوهرة</small></div><div class="store-item"><div class="big">🎲</div><p>سكنات النرد</p><small>من 250 جوهرة</small></div><div class="store-item"><div class="big">🎁</div><p>الهدايا</p><small>من 100 ذهب</small></div><div class="store-item"><div class="big">✨</div><p>تأثيرات الدخول</p><small>من 700 جوهرة</small></div><div class="store-item"><div class="big">♟</div><p>قطع الشطرنج</p><small>من 400 جوهرة</small></div>
 </div><p class="notice">هذه عناصر عرض تجريبية، والشراء والحفظ الدائم يحتاجان ربط نظام الحسابات والخادم.</p></section>
@@ -106,12 +181,16 @@ function demoLogin(e){e.preventDefault();showAuthMessage('loginMessage','هذا 
 function demoRegister(e){e.preventDefault();const p=document.getElementById('regPassword').value,c=document.getElementById('regConfirm').value;if(p!==c){showAuthMessage('registerMessage','كلمتا المرور غير متطابقتين.');return}showAuthMessage('registerMessage','النموذج استلم البيانات محلياً للتحقق من الواجهة فقط. لم يتم إنشاء حساب أو حفظ كلمة المرور.');}
 function demoForgot(e){e.preventDefault();showAuthMessage('forgotMessage','تم التحقق من صيغة البريد في النموذج. إرسال رابط الاستعادة سيعمل بعد ربط خدمة الحسابات.');}
 
-function go(id){document.body.classList.remove('auth-mode','auth-login-mode','profile-mode','store-mode','home-mode');if(id==='home')document.body.classList.add('home-mode');if(id==='profile')document.body.classList.add('profile-mode');if(id==='store')document.body.classList.add('store-mode');document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');const navId=id==='home'?'games':id==='league'?'tasks':id;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===navId));document.getElementById('powerMenu')?.classList.remove('show');window.scrollTo(0,0)}
+function go(id){document.body.classList.remove('auth-mode','auth-login-mode','profile-mode','store-mode','home-mode','room-mode');if(id==='room')document.body.classList.add('room-mode');if(id==='home')document.body.classList.add('home-mode');if(id==='profile')document.body.classList.add('profile-mode');if(id==='store')document.body.classList.add('store-mode');document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');const navId=id==='home'?'games':id==='league'?'tasks':id;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===navId));document.getElementById('powerMenu')?.classList.remove('show');window.scrollTo(0,0)}
 function showModal(html){document.getElementById('modalContent').innerHTML=html;document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 function chooseGame(name){currentGame=name;showModal('<h3>إعداد مباراة · '+name+'</h3><label>قيمة الذهب لكل لاعب</label><select id="bet"><option>1000</option><option>5000</option><option>10000</option><option>25000</option><option>50000</option></select><label>عدد اللاعبين</label><select id="players"><option>2</option><option>3</option><option>4</option><option>6</option></select><div class="modal-actions"><button onclick="startGame()">ابدأ</button><button class="cancel" onclick="closeModal()">إلغاء</button></div>')}
 function startGame(){const bet=document.getElementById('bet').value,players=document.getElementById('players').value;closeModal();alert('إعداد مباراة '+currentGame+' تجريبي: '+players+' لاعبين · '+bet+' ذهب لكل لاعب');}
 function enterRoom(name='روم الأصدقاء'){document.getElementById('activeRoomName').textContent=name;go('room')}
+let roomMicMuted=true;const roomSeats={1:true,2:false,3:false,4:false,5:false,6:false,7:false};
+function toggleSeat(n){if(n===1)return;roomSeats[n]=!roomSeats[n];const circle=document.getElementById('seatCircle'+n),state=document.getElementById('seatState'+n);circle.classList.toggle('occupied',roomSeats[n]);state.textContent=roomSeats[n]?'محجوز':'فارغ';}
+function toggleRoomMic(){roomMicMuted=!roomMicMuted;document.getElementById('roomMicIcon').textContent=roomMicMuted?'♩̸':'♩';document.getElementById('roomMicLabel').textContent=roomMicMuted?'المايك مغلق':'المايك مفتوح';}
+function toggleRoomChat(){showModal('<h3>الدردشة</h3><p class="notice">محادثة الغرفة الصوتية</p><input class="auth-input" placeholder="اكتب رسالة..."><div class="modal-actions"><button onclick="closeModal()">إغلاق</button></div>')}
 function createRoom(){showModal('<h3>إنشاء غرفة</h3><label>اسم الغرفة</label><input id="newRoomName" maxlength="28" placeholder="اكتب اسم الغرفة"><label>عدد المقاعد</label><select id="roomSeats"><option>4</option><option>6</option><option>8</option><option>10</option></select><div class="modal-actions"><button onclick="confirmRoom()">إنشاء الغرفة</button><button class="cancel" onclick="closeModal()">إلغاء</button></div>')}
 function confirmRoom(){const n=document.getElementById('newRoomName').value.trim();if(!n){document.getElementById('newRoomName').focus();return}closeModal();const el=document.createElement('div');el.className='panel';el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div><b></b><div class="notice">غرفتك · '+document.getElementById('roomSeats').value+' مقاعد</div></div><button class="gold-btn" style="width:auto;padding:10px 18px">دخول</button></div>';el.querySelector('b').textContent=n;el.querySelector('button').onclick=()=>enterRoom(n);document.getElementById('createdRooms').prepend(el);}
 function togglePower(){document.getElementById('powerMenu').classList.toggle('show')}
