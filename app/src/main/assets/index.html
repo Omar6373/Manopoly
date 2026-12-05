@@ -58,6 +58,10 @@ body.auth-mode .nav{display:none}body.auth-mode .app{padding-bottom:20px}
 .guest-submit{display:block;width:100%;margin-top:11px;padding:13px;border-radius:14px;border:1px solid #b58a48;background:linear-gradient(145deg,#211a10,#0a0908);color:#f3d18f;font-weight:bold;font-size:14px}
 .guest-submit:active{transform:scale(.99);background:#302314}
 
+
+.home-game-art{overflow:hidden;padding:6px 8px}
+.home-game-art img{display:block;width:100%;height:100%;object-fit:contain;position:relative;z-index:1}
+
 </style></head>
 <body><main class="app">
 <section id="login" class="screen active"><div class="auth-screen"><div class="auth-brand"><div class="auth-emblem" aria-label="Hala Manoply logo"><img class="auth-logo" src="file_00000000d2988210abeddf3dbb8ce725.png" alt="HALA MANOPLY"></div><h1>HALA MANOPLY</h1><p>WORLD OF GAMES</p></div><div class="auth-card"><h2>تسجيل الدخول</h2><p class="auth-desc">سجّل دخولك وارجع إلى عالم التحديات.</p><form onsubmit="demoLogin(event)"><label class="auth-field" for="loginEmail">البريد الإلكتروني</label><input class="auth-input" id="loginEmail" type="email" placeholder="example@email.com" autocomplete="email" required><label class="auth-field" for="loginPassword">كلمة المرور</label><input class="auth-input" id="loginPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" minlength="6" required><button class="auth-submit" type="submit">دخول إلى حسابي</button></form><button class="guest-submit" type="button" onclick="guestLogin()">دخول كزائر　←</button><div class="auth-links"><button class="auth-link" onclick="authGo('forgot')">نسيت كلمة المرور؟</button><button class="auth-link" onclick="authGo('register')">إنشاء حساب جديد</button></div><div id="loginMessage" class="auth-message"></div></div><p class="auth-note">بتسجيل الدخول أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p></div></section>
@@ -72,10 +76,10 @@ body.auth-mode .nav{display:none}body.auth-mode .app{padding-bottom:20px}
 <div class="home-logo-space"><img src="file_00000000d2988210abeddf3dbb8ce725.png" alt="HALA MANOPLY" class="home-logo"></div>
 <div class="home-game-heading"><b>اختر لعبتك</b><span>GAMES</span></div>
 <div class="home-games">
- <article class="home-game"><div class="home-game-art">🏰🎲</div><div class="home-game-name">مانوبولي</div><button onclick="chooseGame('مانوبولي')">ابدأ اللعب　▶</button></article>
- <article class="home-game"><div class="home-game-art">🁣🁤</div><div class="home-game-name">دومينو</div><button onclick="chooseGame('دومينو')">ابدأ اللعب　▶</button></article>
- <article class="home-game"><div class="home-game-art">♔♛</div><div class="home-game-name">شطرنج</div><button onclick="chooseGame('شطرنج')">ابدأ اللعب　▶</button></article>
- <article class="home-game"><div class="home-game-art">🎲⚫</div><div class="home-game-name">طاولة</div><button onclick="chooseGame('طاولة')">ابدأ اللعب　▶</button></article>
+ <article class="home-game"><div class="home-game-art"><img src="file_00000000de1081f48613be1df967a933.png" alt="مانوبولي"></div><div class="home-game-name">مانوبولي</div><button onclick="chooseGame('مانوبولي')">ابدأ اللعب　▶</button></article>
+ <article class="home-game"><div class="home-game-art"><img src="file_00000000d82c81f49eb5db38bb3b99be.png" alt="دومينو"></div><div class="home-game-name">دومينو</div><button onclick="chooseGame('دومينو')">ابدأ اللعب　▶</button></article>
+ <article class="home-game"><div class="home-game-art"><img src="file_00000000458481f4877c015f9ddf8e9e.png" alt="شطرنج"></div><div class="home-game-name">شطرنج</div><button onclick="chooseGame('شطرنج')">ابدأ اللعب　▶</button></article>
+ <article class="home-game"><div class="home-game-art"><img src="file_00000000db188210b7438ed3e7f96e13.png" alt="طاولة"></div><div class="home-game-name">طاولة</div><button onclick="chooseGame('طاولة')">ابدأ اللعب　▶</button></article>
 </div>
 </section>
 <section id="rooms" class="screen"><header class="top"><button class="back" onclick="go('home')">رجوع</button><div class="brand-title">الغرف</div><div class="avatar" onclick="go('profile')">👤</div></header><div class="section-title">رومات المجتمع</div><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>روم الأصدقاء</b><div class="notice">غرفة عامة · نموذج عرض</div></div><button class="gold-btn" style="width:auto;padding:10px 18px" onclick="enterRoom('روم الأصدقاء')">دخول</button></div></div><div id="createdRooms"></div><button class="gold-btn" onclick="createRoom()">＋ إنشاء غرفة</button><p class="notice">أنشئ غرفة باسمك، ثم ادعُ أصدقاءك للانضمام. الاتصال والمزامنة الفعلية تحتاج خادماً.</p></section>
