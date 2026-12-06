@@ -132,7 +132,39 @@ body.room-mode #room{height:calc(100dvh - 17px);display:flex;flex-direction:colu
 .room-live-head-redesign .room-power-button{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 .room-live-head-redesign .room-power-button img{width:43px;height:43px;object-fit:contain}
 .room-live-head-redesign .power-menu{top:52px;right:0;left:auto;z-index:10}
-@media(max-width:370px){.room-live-head-redesign{gap:4px}.room-room-badge{gap:5px;padding-right:6px}.room-live-head-redesign .room-top-actions{gap:3px}.room-live-head-redesign .room-head-btn{width:34px;height:34px;flex-basis:34px}}</style></head>
+@media(max-width:370px){.room-live-head-redesign{gap:4px}.room-room-badge{gap:5px;padding-right:6px}.room-live-head-redesign .room-top-actions{gap:3px}.room-live-head-redesign .room-head-btn{width:34px;height:34px;flex-basis:34px}}
+.room-info-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.68);display:none;align-items:flex-end;justify-content:center}
+.room-info-backdrop.show{display:flex}
+.room-info-sheet{width:100%;height:min(84vh,760px);background:#0d1c23;border:1px solid #18394a;border-bottom:0;border-radius:17px 17px 0 0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -8px 35px #0009;animation:roomSheetUp .22s ease-out}
+@keyframes roomSheetUp{from{transform:translateY(45px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.room-info-tabs{height:54px;min-height:54px;display:grid;grid-template-columns:54px 1fr 1fr;background:#102630;border-bottom:1px solid #24485b}
+.room-info-close{border:0;background:transparent;color:#35a8e5;font-size:38px;line-height:1}
+.room-info-tab{border:0;background:transparent;color:#438fbb;font-size:15px;font-weight:700}
+.room-info-tab.active{background:#16405a;color:#fff;box-shadow:inset 0 -2px #3688b5}
+.room-info-content,.room-members-content{overflow:auto;flex:1;padding:16px 14px 30px;color:#dceaf1}
+.room-info-profile{min-height:190px;background:#112b3b;border:1px solid #193c50;border-radius:7px;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.room-info-details{display:flex;flex-direction:column;gap:22px;align-items:flex-end;flex:1}
+.room-info-id{font-size:13px;color:#9db9c8}.room-info-id b{color:#75b6db;font-size:15px}
+.room-info-name{font-size:17px;font-weight:700;color:#fff}.room-country{font-size:20px}
+.room-info-language{background:#2679ae;border-radius:6px;padding:6px 13px;font-size:13px;color:#fff}
+.room-info-avatar{width:100px;height:100px;border-radius:15px;background:#dce1f0;color:#9da9b9;display:grid;place-items:center;font-size:58px}
+.room-info-level,.room-info-notice,.room-info-club{margin-top:14px;padding:17px;background:#112b3b;border:1px solid #18394b;border-radius:7px}
+.room-info-level{display:flex;align-items:center;justify-content:space-between;color:#a8c2d0}
+.room-info-level b{color:#fff}.room-info-notice{text-align:right;min-height:112px;color:#a8c2d0}.room-info-notice p{margin-top:20px;color:#d5e1e8;font-size:13px}
+.room-info-club{color:#a8c2d0}.room-info-club-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;text-align:center}
+.room-info-club-grid span{background:#173b52;padding:12px 4px;font-size:12px;line-height:2}.room-info-club-grid strong{color:#fff;font-size:13px}
+.room-members-top{display:flex;align-items:center;justify-content:space-between;margin:2px 0 26px;color:#c4d7e1;font-size:16px}
+.room-members-manage{width:54px;height:42px;border-radius:12px;border:1px solid #26799c;background:#12394e;color:#51b5dc;font-size:23px}
+.room-members-search{height:48px;border:1px solid #24516a;background:#102936;border-radius:28px;display:flex;align-items:center;padding:0 14px;gap:10px;margin-bottom:18px}
+.room-members-search span{font-size:28px;color:#4da5d4}.room-members-search input{border:0;outline:0;background:transparent;color:#e8f3f8;width:100%;font-size:14px;text-align:right}
+.room-member-row{display:flex;align-items:center;gap:12px;padding:8px 0 18px;border-bottom:1px dashed #254454}
+.room-member-action{color:#b55de1;font-size:25px;width:45px;text-align:center}
+.room-member-data{flex:1;display:flex;flex-direction:column;align-items:flex-end;gap:9px;min-width:0}
+.room-member-data b{font-size:16px;color:#f3f7fa;white-space:nowrap}.room-member-data i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;background:#277b30;border:2px solid #a2c85c;color:#fff;border-radius:4px;font-size:12px}
+.room-member-data small{color:#728b99;font-size:13px}
+.room-member-avatar{width:52px;height:52px;border-radius:50%;background:#d8dce5;color:#a5afbc;display:grid;place-items:center;font-size:30px}
+@media(max-width:380px){.room-info-sheet{height:86vh}.room-info-profile{min-height:165px}.room-info-avatar{width:82px;height:82px}.room-info-id{font-size:11px}.room-info-name{font-size:15px}}
+</style></head>
 <body class="auth-mode auth-login-mode"><main class="app">
 <section id="login" class="screen active"><div class="auth-screen"><div class="auth-brand"><div class="auth-emblem" aria-label="Hala Manoply logo"><img class="auth-logo" src="file_00000000d2988210abeddf3dbb8ce725.png" alt="HALA MANOPLY"></div><h1>HALA MANOPLY</h1><p>WORLD OF GAMES</p></div><div class="auth-card"><h2>تسجيل الدخول</h2><p class="auth-desc">سجّل دخولك وارجع إلى عالم التحديات.</p><form onsubmit="demoLogin(event)"><label class="auth-field" for="loginEmail">البريد الإلكتروني</label><input class="auth-input" id="loginEmail" type="email" placeholder="example@email.com" autocomplete="email" required><label class="auth-field" for="loginPassword">كلمة المرور</label><input class="auth-input" id="loginPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" minlength="6" required><button class="auth-submit" type="submit">دخول إلى حسابي</button></form><button class="guest-submit" type="button" onclick="guestLogin()">دخول كزائر　←</button><div class="auth-links"><button class="auth-link" onclick="authGo('forgot')">نسيت كلمة المرور؟</button><button class="auth-link" onclick="authGo('register')">إنشاء حساب جديد</button></div><div id="loginMessage" class="auth-message"></div></div><p class="auth-note">بتسجيل الدخول أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p></div></section>
 <section id="register" class="screen"><div class="auth-screen"><div class="auth-brand"><div class="auth-emblem" aria-label="Hala Manoply logo"><img class="auth-logo" src="file_00000000d2988210abeddf3dbb8ce725.png" alt="HALA MANOPLY"></div><h1>HALA MANOPLY</h1><p>انضم إلى عالم الألعاب</p></div><div class="auth-card"><h2>إنشاء حساب</h2><p class="auth-desc">أنشئ حسابك وابدأ رحلتك في عالم مانوبولي.</p><form onsubmit="demoRegister(event)"><label class="auth-field" for="regName">اسم المستخدم</label><input class="auth-input" id="regName" type="text" placeholder="اكتب اسمك" autocomplete="name" maxlength="24" required><label class="auth-field" for="regEmail">البريد الإلكتروني</label><input class="auth-input" id="regEmail" type="email" placeholder="example@email.com" autocomplete="email" required><label class="auth-field" for="regPassword">كلمة المرور</label><input class="auth-input" id="regPassword" type="password" placeholder="6 أحرف على الأقل" minlength="6" autocomplete="new-password" required><label class="auth-field" for="regConfirm">تأكيد كلمة المرور</label><input class="auth-input" id="regConfirm" type="password" placeholder="أعد كتابة كلمة المرور" minlength="6" autocomplete="new-password" required><button class="auth-submit" type="submit">إنشاء الحساب</button></form><div class="auth-links"><button class="auth-link" onclick="authGo('login')">لديك حساب؟ تسجيل الدخول</button></div><div id="registerMessage" class="auth-message"></div></div><p class="auth-note">حسابات حقيقية وتأكيد البريد ستُفعّل بعد ربط خادم آمن.</p></div></section>
@@ -167,7 +199,32 @@ body.room-mode #room{height:calc(100dvh - 17px);display:flex;flex-direction:colu
 <div class="room-main-area"><div class="room-player-row"><button class="room-player"><span class="room-player-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg></span><b>5</b></button><button class="room-player"><span class="room-player-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg></span><b>4</b></button><button class="room-player"><span class="room-player-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg></span><b>3</b></button><button class="room-player"><span class="room-player-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg></span><b>2</b></button><button class="room-player owner"><span class="room-player-avatar">♙</span><b>Guest_5...</b></button></div>
 <div class="room-utility-stack"><button onclick="openRoomPanel('wheel')">◉</button><button onclick="goToRoomChats()">▤</button><button id="roomMusicBtn" onclick="toggleRoomMusic()">♫</button></div><div class="room-overlay-panel" id="roomOverlayPanel"></div></div>
 <div class="room-compose"><button class="compose-gift" aria-label="الهدايا" onclick="openRoomPanel('gift')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10h17v10h-17zM2.5 7h19v3h-19zM12 7v13M12 7H8.8C6.2 7 6 3.5 8.5 3.5 10.4 3.5 12 7 12 7Zm0 0h3.2c2.6 0 2.8-3.5.3-3.5C13.6 3.5 12 7 12 7Z"/></svg></button><button onclick="openRoomPanel('games')">🎮</button><input id="roomMessageInput" class="room-message-input" placeholder="قل شيئاً..." autocomplete="off"><button onclick="insertRoomEmoji()">☺</button><button id="roomMicBtn" class="room-audio-btn" aria-label="المايك" onclick="toggleRoomMic()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg></button><button id="roomVolumeBtn" class="room-audio-btn" aria-label="السماعة" onclick="toggleRoomVolume()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a5 5 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></svg></button></div>
-</section>
+
+<div class="room-info-backdrop" id="roomInfoBackdrop" onclick="if(event.target===this)closeRoomInfo()">
+ <div class="room-info-sheet" role="dialog" aria-modal="true" aria-label="معلومات وأعضاء الغرفة">
+  <div class="room-info-tabs">
+   <button class="room-info-close" onclick="closeRoomInfo()" aria-label="إغلاق">×</button>
+   <button id="roomInfoTab" class="room-info-tab active" onclick="switchRoomInfoTab('info')">المعلومات</button>
+   <button id="roomMembersTab" class="room-info-tab" onclick="switchRoomInfoTab('members')">الأعضاء</button>
+  </div>
+  <div class="room-info-content" id="roomInfoContent">
+   <div class="room-info-profile">
+    <div class="room-info-details"><div class="room-info-id">🗎 <b>50450906911</b> :المعرّف</div><div class="room-info-name">Guest_5 <span class="room-country">🇮🇶</span></div><div class="room-info-language">العربية</div></div>
+    <div class="room-info-avatar">♙</div>
+   </div>
+   <div class="room-info-level"><span>مستوى الغرفة</span><b>🛡️　0/10000</b></div>
+   <div class="room-info-notice"><b>إشعار الغرفة</b><p>أضف إشعار غرفتك هنا.</p></div>
+   <div class="room-info-club"><b>نادي الأعضاء</b><div class="room-info-club-grid"><span>الأعضاء<br><strong>1</strong></span><span>اسم النادي<br><strong>النادي</strong></span><span>مستوى النادي<br><strong>لا توجد بيانات</strong></span></div></div>
+  </div>
+  <div class="room-members-content" id="roomMembersContent" hidden>
+   <div class="room-members-top"><button class="room-members-manage" onclick="openRoomMemberManage()">♟⚙</button><b>الأعضاء: <span id="roomMemberCount">1/1000</span>　ⓘ</b></div>
+   <div class="room-members-search"><span>⌕</span><input id="roomMemberSearch" placeholder="ابحث عن معرف" oninput="filterRoomMembers()"></div>
+   <div id="roomMembersList">
+    <div class="room-member-row" data-search="guest_5 50450906911"><span class="room-member-action">✦♟</span><div class="room-member-data"><b><i>1</i> Guest_5</b><small>مدة الانضمام: الآن</small></div><span class="room-member-avatar">♙</span></div>
+   </div>
+  </div>
+ </div>
+</div>
 <section id="store" class="screen"><header class="top"><div class="brand-title">المتجر</div><div class="wallet"><div class="pill">💎 ∞</div><div class="pill">🪙 ∞</div></div></header><div class="section-title">خصص مظهرك</div><div class="store-grid">
 <div class="store-item"><div class="big">🖼️</div><p>خلفيات الروم</p><small>من 500 جوهرة</small></div><div class="store-item"><div class="big">⭕</div><p>إطارات البروفايل</p><small>من 300 جوهرة</small></div><div class="store-item"><div class="big">🎲</div><p>سكنات النرد</p><small>من 250 جوهرة</small></div><div class="store-item"><div class="big">🎁</div><p>الهدايا</p><small>من 100 ذهب</small></div><div class="store-item"><div class="big">✨</div><p>تأثيرات الدخول</p><small>من 700 جوهرة</small></div><div class="store-item"><div class="big">♟</div><p>قطع الشطرنج</p><small>من 400 جوهرة</small></div>
 </div><p class="notice">هذه عناصر عرض تجريبية، والشراء والحفظ الدائم يحتاجان ربط نظام الحسابات والخادم.</p></section>
@@ -202,7 +259,11 @@ function toggleRoomChat(){showModal('<h3>الدردشة</h3><p class="notice">م
 function createRoom(){showModal('<h3>إنشاء غرفة</h3><label>اسم الغرفة</label><input id="newRoomName" maxlength="28" placeholder="اكتب اسم الغرفة"><label>عدد المقاعد</label><select id="roomSeats"><option>4</option><option>6</option><option>8</option><option>10</option></select><div class="modal-actions"><button onclick="confirmRoom()">إنشاء الغرفة</button><button class="cancel" onclick="closeModal()">إلغاء</button></div>')}
 function confirmRoom(){const n=document.getElementById('newRoomName').value.trim();if(!n){document.getElementById('newRoomName').focus();return}closeModal();const el=document.createElement('div');el.className='panel';el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div><b></b><div class="notice">غرفتك · '+document.getElementById('roomSeats').value+' مقاعد</div></div><button class="gold-btn" style="width:auto;padding:10px 18px">دخول</button></div>';el.querySelector('b').textContent=n;el.querySelector('button').onclick=()=>enterRoom(n);document.getElementById('createdRooms').prepend(el);}
 function togglePower(){document.getElementById('powerMenu').classList.toggle('show')}
-function openRoomInfo(){showModal('<h3>معلومات الغرفة</h3><p>اسم الغرفة: '+document.getElementById('activeRoomName').textContent+'</p><p>معرّف الغرفة: 48273</p><p>المالك: Omar</p><div class="modal-actions"><button class="cancel" onclick="closeModal()">إغلاق</button></div>')}
+function openRoomInfo(){document.getElementById('roomInfoBackdrop').classList.add('show');switchRoomInfoTab('info')}
+function closeRoomInfo(){document.getElementById('roomInfoBackdrop').classList.remove('show')}
+function switchRoomInfoTab(tab){const info=tab==='info';document.getElementById('roomInfoTab').classList.toggle('active',info);document.getElementById('roomMembersTab').classList.toggle('active',!info);document.getElementById('roomInfoContent').hidden=!info;document.getElementById('roomMembersContent').hidden=info}
+function filterRoomMembers(){const q=document.getElementById('roomMemberSearch').value.trim().toLowerCase();document.querySelectorAll('.room-member-row').forEach(row=>row.style.display=row.dataset.search.includes(q)?'flex':'none')}
+function openRoomMemberManage(){showModal('<h3>إدارة الأعضاء</h3><p>إدارة صلاحيات الأعضاء ستتوفر عند ربط نظام الغرف.</p><div class="modal-actions"><button class="cancel" onclick="closeModal()">إغلاق</button></div>')}
 function shareRoom(){showModal('<h3>مشاركة الغرفة</h3><p>روم الأصدقاء · ID: 48273</p><div class="modal-actions"><button onclick="copyRoomId()">نسخ معرّف الغرفة</button><button class="cancel" onclick="closeModal()">إغلاق</button></div>')}
 function copyRoomId(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText('48273').then(()=>{closeModal();alert('تم نسخ معرّف الغرفة')}).catch(()=>alert('معرّف الغرفة: 48273'))}else{closeModal();alert('معرّف الغرفة: 48273')}}
 function openRoomSettings(){
