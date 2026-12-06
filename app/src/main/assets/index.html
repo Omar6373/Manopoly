@@ -163,7 +163,7 @@ body.room-mode #room{height:calc(100dvh - 20px);display:flex;flex-direction:colu
 <section id="store" class="screen"><header class="top"><div class="brand-title">المتجر</div><div class="wallet"><div class="pill">💎 ∞</div><div class="pill">🪙 ∞</div></div></header><div class="section-title">خصص مظهرك</div><div class="store-grid">
 <div class="store-item"><div class="big">🖼️</div><p>خلفيات الروم</p><small>من 500 جوهرة</small></div><div class="store-item"><div class="big">⭕</div><p>إطارات البروفايل</p><small>من 300 جوهرة</small></div><div class="store-item"><div class="big">🎲</div><p>سكنات النرد</p><small>من 250 جوهرة</small></div><div class="store-item"><div class="big">🎁</div><p>الهدايا</p><small>من 100 ذهب</small></div><div class="store-item"><div class="big">✨</div><p>تأثيرات الدخول</p><small>من 700 جوهرة</small></div><div class="store-item"><div class="big">♟</div><p>قطع الشطرنج</p><small>من 400 جوهرة</small></div>
 </div><p class="notice">هذه عناصر عرض تجريبية، والشراء والحفظ الدائم يحتاجان ربط نظام الحسابات والخادم.</p></section>
-<section id="chats" class="screen"><header class="top"><button class="back" onclick="go('home')">رجوع ←</button><div class="brand-title">المحادثات</div></header><div class="panel">لا توجد محادثات بعد.</div></section>
+<section id="chats" class="screen"><header class="top"><button class="back" onclick="go(sessionStorage.getItem('returnToRoom')==='1'?(sessionStorage.removeItem('returnToRoom'),'room'):'home')">رجوع ←</button><div class="brand-title">المحادثات</div></header><div class="panel">لا توجد محادثات بعد.</div></section>
 <section id="friends" class="screen"><header class="top"><button class="back" onclick="go('home')">رجوع ←</button><div class="brand-title">الأصدقاء</div></header><div class="panel">لا يوجد أصدقاء بعد.</div></section>
 <section id="settings" class="screen"><header class="top"><div class="brand-title">الإعدادات</div></header><div class="panel">الصوت والإشعارات<br><br>اللغة: العربية<br><br>المظهر: أسود وذهبي</div><button class="gold-btn" onclick="go('profile')">الملف الشخصي</button></section>
 <section id="profile" class="screen"><header class="top"><button class="back" onclick="go('home')">رجوع</button><div class="brand-title">الملف الشخصي</div><button class="back" onclick="alert('تعديل الملف تجريبي')">تعديل ✎</button></header><div class="panel profile-top"><div class="profile-pic">👤</div><div class="profile-name">Omar ♛</div><div class="id" onclick="navigator.clipboard?.writeText('48273');this.textContent='تم نسخ ID ✓'">ID: 48273　▣</div><div class="section-title">معدل الألعاب</div><div class="stats"><div><b>0</b>مانوبولي<br>0 فوز · 0%</div><div><b>0</b>دومينو<br>0 فوز · 0%</div><div><b>0</b>شطرنج<br>0 فوز · 0%</div><div><b>0</b>طاولي<br>0 فوز · 0%</div></div><p class="notice">تُحتسب الإحصائيات بعد إكمال المباريات الفعلية فقط.</p></div><div class="panel"><div class="section-title">الإنجازات</div><p class="notice">لا توجد إنجازات بعد.</p></div><div class="panel"><div class="section-title">الشارات</div><p class="notice">ستظهر الشارات التي تحصل عليها عند إكمال المهام.</p></div></section>
@@ -198,5 +198,18 @@ function saveRoom(){document.getElementById('powerMenu').classList.remove('show'
 function leaveRoom(){document.getElementById('powerMenu').classList.remove('show');go('home')}
 function openTools(){showModal('<h3>ألعاب داخل الروم</h3><div class="store-grid"><div class="store-item" onclick="closeModal();alert(\'حرب النرد — تجريبي\')"><div class="big">🎲</div><p>حرب النرد</p></div><div class="store-item" onclick="closeModal();alert(\'المربعات — تجريبي\')"><div class="big">▦</div><p>المربعات</p></div><div class="store-item" onclick="closeModal();alert(\'عجلة الحظ — تجريبي\')"><div class="big">🎡</div><p>عجلة الحظ</p></div></div><div class="modal-actions"><button class="cancel" onclick="closeModal()">إغلاق</button></div>')}
 function toggleMusic(btn){btn.innerHTML=btn.dataset.on==='1'?'♫<div style="font-size:9px">موسيقى</div>':'🔇<div style="font-size:9px">مكتومة</div>';btn.dataset.on=btn.dataset.on==='1'?'0':'1'}
+
+function openRoomPanel(type){
+ const box=document.getElementById('roomOverlayPanel');
+ const data={wheel:'<h3>عجلة الحظ</h3><div class="room-panel-items">🎡</div><p>عجلة الحظ داخل الغرفة — نموذج تجريبي.</p>',gift:'<h3>الهدايا</h3><div class="room-panel-items">🌹　🎁　👑　💎</div><p>اختار هدية لإرسالها للاعب داخل الغرفة.</p>',games:'<h3>ألعاب الغرفة</h3><div class="room-panel-items">🎲　▦　♟</div><p>ألعاب مصغّرة داخل الروم.</p>',music:'<h3>الموسيقى</h3><div class="room-panel-items">♫</div><p>التحكم بموسيقى الغرفة — نموذج واجهة.</p>'};
+ box.innerHTML=data[type]+'<button style="margin-top:8px;background:#302316;border:1px solid #8e6936;border-radius:12px;padding:7px 14px;color:#e4c17b" onclick="closeRoomPanel()">إغلاق</button>';
+ box.classList.add('show');
+}
+function closeRoomPanel(){document.getElementById('roomOverlayPanel').classList.remove('show')}
+function goToRoomChats(){sessionStorage.setItem('returnToRoom','1');go('chats')}
+function toggleRoomMusic(){const b=document.getElementById('roomMusicBtn');const on=b.dataset.on!=='1';b.dataset.on=on?'1':'0';b.textContent=on?'♫':'♬';openRoomPanel('music')}
+function toggleRoomVolume(){const b=document.getElementById('roomVolumeBtn');const on=b.dataset.on!=='1';b.dataset.on=on?'1':'0';b.textContent=on?'◖))':'◖×'}
+function insertRoomEmoji(){const input=document.getElementById('roomMessageInput');input.value+=' 😀';input.focus()}
+
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 </script></body></html>
