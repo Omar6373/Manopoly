@@ -194,6 +194,30 @@ body.profile-mode .nav{display:none!important}
 .profile-gifts-modal{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
 .profile-gifts-modal div{height:62px;border:1px solid #65502e;border-radius:12px;background:linear-gradient(145deg,#201b14,#090909)}
 
+
+/* Approved complete player profile */
+.profile-approved{padding-bottom:18px}
+.profile-approved .profile-cover{height:150px;border-radius:20px 20px 5px 5px;background:linear-gradient(120deg,#302719,#090909 55%,#624b24);background-size:cover;background-position:center}
+.profile-approved .profile-cover-mark{font-size:20px}
+.profile-approved .profile-identity{margin-top:-44px}
+.profile-approved .profile-avatar-new{width:88px;height:88px;overflow:hidden;background-position:center;background-size:cover}
+.profile-approved .profile-name{font-size:22px;color:#f6d18b}
+.profile-approved .profile-edit-actions{margin-top:3px}
+.profile-approved .profile-bio p{line-height:1.7}
+.profile-approved .profile-level .profile-xp span{width:65%}
+.profile-approved .profile-achievements .profile-row{min-height:54px}
+.profile-approved .gifts-heading{border-bottom:0;padding-bottom:3px}
+.profile-approved .profile-gifts-preview{margin:2px 0 10px}
+.profile-approved .profile-gift-slot{height:58px}
+.profile-approved .profile-room-panel{padding:12px}
+.profile-create-room{width:100%;padding:15px;border:1px solid #9d793d;border-radius:15px;background:linear-gradient(145deg,#292016,#090909);color:#f2d18b;font-weight:bold;font-size:15px}
+.profile-room-panel [hidden]{display:none!important}
+#profileRoomCard{position:relative;display:flex;align-items:center;gap:12px;padding:5px;cursor:pointer;color:#f3d99e}
+.profile-room-image{width:68px;height:68px;flex:0 0 68px;border:1px solid #9c793f;border-radius:14px;background:linear-gradient(145deg,#382a19,#090909);display:grid;place-items:center;background-size:cover;background-position:center}
+.profile-room-image span{font-size:30px;color:#e2bd70}
+.profile-room-arrow{margin-right:auto;font-size:26px;color:#d9b76d}
+.profile-approved .profile-row:last-child{border-bottom:0}
+
 </style></head>
 <body class="auth-mode auth-login-mode"><main class="app">
 <section id="login" class="screen active"><div class="auth-screen"><div class="auth-brand"><div class="auth-emblem" aria-label="Hala Manoply logo"><img class="auth-logo" src="file_00000000d2988210abeddf3dbb8ce725.png" alt="HALA MANOPLY"></div><h1>HALA MANOPLY</h1><p>WORLD OF GAMES</p></div><div class="auth-card"><h2>تسجيل الدخول</h2><p class="auth-desc">سجّل دخولك وارجع إلى عالم التحديات.</p><form onsubmit="demoLogin(event)"><label class="auth-field" for="loginEmail">البريد الإلكتروني</label><input class="auth-input" id="loginEmail" type="email" placeholder="example@email.com" autocomplete="email" required><label class="auth-field" for="loginPassword">كلمة المرور</label><input class="auth-input" id="loginPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" minlength="6" required><button class="auth-submit" type="submit">دخول إلى حسابي</button></form><button class="guest-submit" type="button" onclick="guestLogin()">دخول كزائر　←</button><div class="auth-links"><button class="auth-link" onclick="authGo('forgot')">نسيت كلمة المرور؟</button><button class="auth-link" onclick="authGo('register')">إنشاء حساب جديد</button></div><div id="loginMessage" class="auth-message"></div></div><p class="auth-note">بتسجيل الدخول أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p></div></section>
@@ -262,27 +286,29 @@ body.profile-mode .nav{display:none!important}
 <section id="chats" class="screen"><header class="top"><button class="back" onclick="go(sessionStorage.getItem('returnToRoom')==='1'?(sessionStorage.removeItem('returnToRoom'),'room'):'home')">رجوع ←</button><div class="brand-title">المحادثات</div></header><div class="panel">لا توجد محادثات بعد.</div></section>
 <section id="friends" class="screen"><header class="top"><button class="back" onclick="go('home')">رجوع ←</button><div class="brand-title">الأصدقاء</div></header><div class="panel">لا يوجد أصدقاء بعد.</div></section>
 <section id="settings" class="screen"><header class="top"><div class="brand-title">الإعدادات</div></header><div class="panel">الصوت والإشعارات<br><br>اللغة: العربية<br><br>المظهر: أسود وذهبي</div><button class="gold-btn" onclick="go('profile')">الملف الشخصي</button></section>
-<section id="profile" class="screen profile-screen">
-<header class="top"><button class="back" onclick="go('home')">رجوع</button><div class="brand-title">الملف الشخصي</div><button class="back" onclick="alert('تعديل الملف تجريبي')">تعديل ✎</button></header>
+<section id="profile" class="screen profile-screen profile-approved">
+<header class="top"><button class="back" onclick="go('home')">رجوع</button><div class="brand-title">الملف الشخصي</div><button class="back" onclick="editProfileName()">تعديل ✎</button></header>
 <div class="profile-cover" id="profileCover"><div class="profile-cover-mark">HALA MANOPLY</div></div>
 <div class="profile-identity">
 <div class="profile-avatar-new" id="profileAvatar">👤</div>
-<div class="profile-name">Omar</div>
-<div class="id" onclick="navigator.clipboard?.writeText('48273');this.textContent='تم نسخ ID ✓'">ID: 48273　▣</div>
-<div class="profile-edit-actions"><button onclick="cycleProfileCover()">تغيير الغلاف</button><button onclick="cycleProfileAvatar()">تغيير الشخصية</button></div>
+<div class="profile-name" id="profileName">Omar</div>
+<div class="id" onclick="copyProfileId()">ID: 48273　▣</div>
+<div class="profile-edit-actions"><button onclick="document.getElementById('profileCoverUpload').click()">تغيير الغلاف</button><button onclick="document.getElementById('profileAvatarUpload').click()">تغيير الشخصية</button></div>
+<input id="profileCoverUpload" type="file" accept="image/*" hidden onchange="previewProfileImage(this,'profileCover')">
+<input id="profileAvatarUpload" type="file" accept="image/*" hidden onchange="previewProfileImage(this,'profileAvatar')">
 </div>
 <div class="panel profile-bio"><div class="profile-row-head"><b>النبذة الشخصية</b><button onclick="editProfileBio()">تعديل</button></div><p id="profileBioText">لا توجد نبذة شخصية</p></div>
-<div class="panel"><div class="profile-row-head"><b>المستوى</b><strong class="gold-text">1</strong></div><div class="profile-xp"><span></span></div><small class="profile-muted">0 / 5 XP</small></div>
-<div class="panel"><div class="section-title">اللعبة</div><div class="stats"><div><b>0</b>مانوبولي<br>0 فوز · 0%</div><div><b>0</b>دومينو<br>0 فوز · 0%</div><div><b>0</b>شطرنج<br>0 فوز · 0%</div><div><b>0</b>طاولي<br>0 فوز · 0%</div></div><div class="profile-league-row"><span>بطولة الدوري</span><span>🏆　🏆</span></div></div>
+<div class="panel profile-level"><div class="profile-row-head"><b>المستوى</b><strong class="gold-text">12</strong></div><div class="profile-xp"><span></span></div><div class="profile-row-head"><small class="profile-muted">650 / 1000 XP</small><b class="gold-text">VIP 0</b></div></div>
+<div class="panel"><div class="section-title">إحصائيات الألعاب</div><div class="stats"><div><b>0</b>مانوبولي<br>0 فوز · 0%</div><div><b>0</b>دومينو<br>0 فوز · 0%</div><div><b>0</b>شطرنج<br>0 فوز · 0%</div><div><b>0</b>طاولي<br>0 فوز · 0%</div></div><div class="profile-league-row"><span>بطولة الدوري</span><span>🏆　🏆</span></div></div>
 <div class="panel profile-achievements"><div class="section-title">الإنجازات</div>
 <div class="profile-row"><span>مستوى VIP</span><b class="gold-text">VIP 0</b></div>
+<div class="profile-row gifts-heading"><b>الهدايا</b><button onclick="openProfileGifts()">عرض الكل</button></div>
+<div class="profile-gifts-preview" id="profileGiftsPreview"><div class="profile-gift-slot"></div><div class="profile-gift-slot"></div><div class="profile-gift-slot"></div><div class="profile-gift-slot"></div><div class="profile-gift-slot"></div></div>
 <div class="profile-row"><span>الشارات</span><div class="profile-empty-icons"><i></i><i></i><i></i></div></div>
 <div class="profile-row"><span>نردي المفضل</span><div class="profile-empty-icons"><i></i><i></i><i></i></div></div>
 <div class="profile-row"><span>لوحات الألقاب</span><div class="profile-empty-icons"><i></i><i></i><i></i></div></div>
-<div class="profile-row gifts-heading"><b>الهدايا</b><button onclick="openProfileGifts()">عرض الكل</button></div>
-<div class="profile-gifts-preview"><div class="profile-gift-slot"></div><div class="profile-gift-slot"></div><div class="profile-gift-slot"></div><div class="profile-gift-slot"></div><div class="profile-gift-slot"></div></div>
 </div>
-<div class="panel"><div class="section-title">الغرف</div><div class="profile-row"><span>غرفة الدردشة</span><span class="gold-text">0 أعضاء</span></div><div class="profile-row"><span>غرفة أدعمها</span><span class="profile-muted">غير محددة</span></div></div>
+<div class="panel profile-room-panel"><div id="profileRoomEmpty"><button class="profile-create-room" onclick="createProfileRoom()">إنشاء غرفة</button></div><div id="profileRoomCard" hidden onclick="enterProfileRoom()"><div class="profile-room-image" id="profileRoomImage"><span>♛</span></div><b id="profileRoomName"></b><span class="profile-room-arrow">‹</span></div></div>
 </section>
 <section id="league" class="screen"><header class="top"><button class="back" onclick="go('home')">رجوع</button><div class="brand-title">الدوري</div><div class="league-chip">⏳ كل 7 أيام</div></header><div class="panel"><div class="profile-top"><div style="font-size:48px">🏆</div><div class="profile-name">الدوري الأسبوعي</div><p class="notice">ترتيب اللاعبين حسب نقاط الدوري المكتسبة من اللعب. لا يُخصم الذهب من رصيد اللاعب.</p></div><div class="league-row"><span>🥉 البرونزي</span><b>200 💎 للأول</b></div><div class="league-row"><span>🥈 الفضي</span><b>500 💎 للأول</b></div><div class="league-row"><span>🥇 الذهبي</span><b>1,200 💎 للأول</b></div><div class="league-row"><span>💠 الماسي</span><b>3,000 💎 للأول</b></div><div class="league-row"><span>👑 الغازي</span><b>8,000 💎 + 5 توج للأول</b></div></div><div class="panel"><div class="section-title">نظام الانتقال بين الدوريات</div><div class="league-row"><span>أول 30 لاعباً</span><b>صعود</b></div><div class="league-row"><span>50 لاعباً</span><b>يبقون</b></div><div class="league-row"><span>آخر 20 لاعباً</span><b>هبوط</b></div></div></section>
 </main>
@@ -300,10 +326,16 @@ function demoForgot(e){e.preventDefault();showAuthMessage('forgotMessage','تم 
 
 function go(id){const target=document.getElementById(id);if(!target)return;document.body.classList.remove('auth-mode','auth-login-mode','profile-mode','store-mode','home-mode','room-mode');if(id==='room')document.body.classList.add('room-mode');else document.body.classList.add('main-mode');if(id==='home')document.body.classList.add('home-mode');if(id==='profile')document.body.classList.add('profile-mode');if(id==='store')document.body.classList.add('store-mode');document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));target.classList.add('active');const navId=id==='home'?'games':id==='league'?'tasks':id==='friends'?'friends':id==='chats'?'conversations':id;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===navId));document.getElementById('powerMenu')?.classList.remove('show');window.scrollTo(0,0)}
 
-function cycleProfileCover(){const el=document.getElementById('profileCover');const options=['linear-gradient(135deg,#171614,#292219 52%,#090909)','linear-gradient(135deg,#241a10,#59432d 52%,#100c08)','linear-gradient(135deg,#10151b,#202a35 52%,#080a0d)'];let i=Number(el.dataset.coverIndex||0);i=(i+1)%options.length;el.dataset.coverIndex=i;el.style.background=options[i]}
-function cycleProfileAvatar(){const el=document.getElementById('profileAvatar');el.textContent=el.textContent==='👤'?'♛':'👤'}
-function editProfileBio(){const el=document.getElementById('profileBioText');const value=prompt('اكتب نبذتك الشخصية',el.textContent);if(value!==null)el.textContent=value.trim()||'لا توجد نبذة شخصية'}
-function openProfileGifts(){showModal('<h3>جميع الهدايا</h3><div class="profile-gifts-modal"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="modal-actions"><button class="cancel" onclick="closeModal()">إغلاق</button></div>')}
+function previewProfileImage(input,targetId){const file=input.files&&input.files[0];if(!file)return;if(!file.type.startsWith('image/'))return;const reader=new FileReader();reader.onload=()=>{const el=document.getElementById(targetId);if(targetId==='profileAvatar'){el.textContent='';el.style.backgroundImage='url("'+reader.result+'")'}else{el.style.backgroundImage='url("'+reader.result+'")';const mark=el.querySelector('.profile-cover-mark');if(mark)mark.style.display='none'}try{localStorage.setItem(targetId==='profileAvatar'?'hmProfileAvatar':'hmProfileCover',reader.result)}catch(e){}};reader.readAsDataURL(file)}
+function restoreProfileImages(){['profileAvatar','profileCover'].forEach(id=>{try{const data=localStorage.getItem(id==='profileAvatar'?'hmProfileAvatar':'hmProfileCover');if(data){const el=document.getElementById(id);el.style.backgroundImage='url("'+data+'")';if(id==='profileAvatar')el.textContent='';else{const mark=el.querySelector('.profile-cover-mark');if(mark)mark.style.display='none'}}}catch(e){}});try{const n=localStorage.getItem('hmProfileName');if(n)document.getElementById('profileName').textContent=n;const bio=localStorage.getItem('hmProfileBio');if(bio)document.getElementById('profileBioText').textContent=bio;const rn=localStorage.getItem('hmProfileRoomName'),ri=localStorage.getItem('hmProfileRoomImage');if(rn){document.getElementById('profileRoomEmpty').hidden=true;document.getElementById('profileRoomCard').hidden=false;document.getElementById('profileRoomName').textContent=rn;if(ri){document.getElementById('profileRoomImage').style.backgroundImage='url("'+ri+'")';document.querySelector('#profileRoomImage span').style.display='none'}}}catch(e){}}
+function editProfileName(){const current=document.getElementById('profileName').textContent;const value=prompt('اسم اللاعب',current);if(value!==null&&value.trim()){document.getElementById('profileName').textContent=value.trim();try{localStorage.setItem('hmProfileName',value.trim())}catch(e){}}}
+function copyProfileId(){const el=document.querySelector('#profile .id');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText('48273').then(()=>{el.textContent='تم نسخ ID ✓'}).catch(()=>{el.textContent='ID: 48273'});else el.textContent='ID: 48273'}
+function editProfileBio(){const el=document.getElementById('profileBioText');const value=prompt('اكتب نبذتك الشخصية',el.textContent);if(value!==null){el.textContent=value.trim()||'لا توجد نبذة شخصية';try{localStorage.setItem('hmProfileBio',el.textContent)}catch(e){}}}
+function openProfileGifts(){showModal('<h3>جميع الهدايا</h3><div class="profile-gifts-modal">'+Array.from({length:20},()=>'<div></div>').join('')+'</div><div class="modal-actions"><button class="cancel" onclick="closeModal()">إغلاق</button></div>')}
+function createProfileRoom(){showModal('<h3>إنشاء غرفة</h3><label>اسم الغرفة</label><input id="profileRoomNameInput" maxlength="28" placeholder="اكتب اسم الغرفة"><label>صورة الغرفة</label><input id="profileRoomImageInput" type="file" accept="image/*" style="width:100%;background:#0b0b0b;color:#eee;border:1px solid #79582d;border-radius:12px;padding:10px"><div class="modal-actions"><button onclick="saveProfileRoom()">إنشاء الغرفة</button><button class="cancel" onclick="closeModal()">إلغاء</button></div>')}
+function saveProfileRoom(){const name=document.getElementById('profileRoomNameInput').value.trim();const file=document.getElementById('profileRoomImageInput').files[0];if(!name){document.getElementById('profileRoomNameInput').focus();return}const finish=data=>{try{localStorage.setItem('hmProfileRoomName',name);if(data)localStorage.setItem('hmProfileRoomImage',data)}catch(e){}document.getElementById('profileRoomName').textContent=name;document.getElementById('profileRoomEmpty').hidden=true;document.getElementById('profileRoomCard').hidden=false;if(data){document.getElementById('profileRoomImage').style.backgroundImage='url("'+data+'")';document.querySelector('#profileRoomImage span').style.display='none'}closeModal()};if(file){const reader=new FileReader();reader.onload=()=>finish(reader.result);reader.readAsDataURL(file)}else finish('')}
+function enterProfileRoom(){const n=document.getElementById('profileRoomName').textContent;enterRoom(n)}
+document.addEventListener('DOMContentLoaded',restoreProfileImages);
 
 function showModal(html){document.getElementById('modalContent').innerHTML=html;document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
