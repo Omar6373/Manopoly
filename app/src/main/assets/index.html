@@ -335,20 +335,31 @@ const vipLevels=[
 ];
 let vipSelected=1;let vipTab='features';
 function shieldMarkup(level){
- const base='<defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".38" stop-color="#d4aa55"/><stop offset=".72" stop-color="#8b642b"/><stop offset="1" stop-color="#4c3518"/></linearGradient><linearGradient id="sf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#393a25"/><stop offset="1" stop-color="#090b08"/></linearGradient><linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8d5"/><stop offset=".45" stop-color="#d9b65e"/><stop offset="1" stop-color="#735020"/></linearGradient></defs>';
- const shell='<path d="M170 20 276 62 265 190Q248 258 170 306 92 258 75 190L64 62Z" fill="url(#sg)" stroke="#fff0bd" stroke-width="3"/><path d="M170 38 257 73 247 185Q231 242 170 281 109 242 93 185L83 73Z" fill="url(#sf)" stroke="#f1d58e" stroke-width="3"/>';
- const gem='<path d="M170 102 203 135 192 181 170 199 148 181 137 135Z" fill="url(#gem)" stroke="#fff0b0" stroke-width="3"/><path d="M170 108 170 191M142 137H198" stroke="#fff1bd" stroke-width="2" opacity=".65"/>';
- const filigree='<path d="M105 91Q126 72 145 99L130 119 111 112M235 91Q214 72 195 99L210 119 229 112M105 202Q128 222 145 200M235 202Q212 222 195 200" fill="none" stroke="#e9c875" stroke-width="4" stroke-linecap="round"/>';
- const wings='<path d="M82 104Q42 67 28 86Q42 104 23 119Q52 122 43 145Q68 137 89 157L103 132ZM258 104Q298 67 312 86Q298 104 317 119Q288 122 297 145Q272 137 251 157L237 132Z" fill="url(#sg)" stroke="#fff0b0" stroke-width="3"/><path d="M82 112 48 93 62 124 42 132 88 145M258 112 292 93 278 124 298 132 252 145" fill="none" stroke="#765323" stroke-width="3"/>';
- const dots='<g fill="#f8e5a0" stroke="#8a642b" stroke-width="2"><circle cx="112" cy="154" r="7"/><circle cx="228" cy="154" r="7"/><circle cx="130" cy="222" r="6"/><circle cx="210" cy="222" r="6"/></g>';
- let detail='';
- if(level===1) detail=gem;
- if(level===2) detail=filigree+gem+'<path d="M112 63 170 83 228 63" fill="none" stroke="#fff0b0" stroke-width="4"/>';
- if(level===3) detail=filigree+gem+dots+'<path d="M118 77 170 58 222 77" fill="none" stroke="#f5dc9b" stroke-width="5"/>';
- if(level===4) detail=wings+filigree+gem+dots+'<path d="M112 55 170 39 228 55" fill="none" stroke="#fff0b0" stroke-width="5"/>';
- if(level===5) detail=wings+filigree+gem+dots+'<path d="M95 73 122 51 170 37 218 51 245 73M103 185Q120 245 170 270Q220 245 237 185" fill="none" stroke="#fff0b0" stroke-width="5"/><path d="M170 85 183 99 170 113 157 99Z" fill="#fff1b8"/>';
- if(level===6) detail=wings+filigree+gem+dots+'<path d="M84 68 112 43 140 54 170 28 200 54 228 43 256 68M96 185Q112 253 170 283Q228 253 244 185" fill="none" stroke="#fff5ce" stroke-width="6"/><path d="M170 70 184 84 170 98 156 84Z M119 137 130 148 119 159 108 148Z M221 137 232 148 221 159 210 148Z" fill="url(#gem)" stroke="#fff0b0" stroke-width="2"/>';
- return base+shell+detail+'<text x="170" y="250" text-anchor="middle" fill="#f8e8b8" font-size="20" font-weight="bold" letter-spacing="2">VIP '+level+'</text>';
+ const defs='<defs>'+
+ '<linearGradient id="goldShield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4bd"/><stop offset=".22" stop-color="#f7d978"/><stop offset=".5" stop-color="#b78332"/><stop offset=".76" stop-color="#f5d477"/><stop offset="1" stop-color="#69451c"/></linearGradient>'+
+ '<linearGradient id="goldEdge" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fff9d7"/><stop offset=".5" stop-color="#d6ad54"/><stop offset="1" stop-color="#79521f"/></linearGradient>'+
+ '<linearGradient id="shieldFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3d2b"/><stop offset="1" stop-color="#090c08"/></linearGradient>'+
+ '<linearGradient id="iceGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5ffff"/><stop offset=".45" stop-color="#8dd8d5"/><stop offset="1" stop-color="#387d82"/></linearGradient>'+
+ '<filter id="shieldGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+ '</defs>';
+ const shape=(x=0,y=0,scale=1,fill='url(#goldShield)',stroke='#fff0b5',sw=3)=>'<path transform="translate('+x+' '+y+') translate(170 160) scale('+scale+') translate(-170 -160)" d="M170 18 274 59 263 184Q246 255 170 300 94 255 77 184L66 59Z" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round"/>';
+ const face='<path d="M170 38 253 72 244 181Q229 238 170 276 111 238 96 181L87 72Z" fill="url(#shieldFace)" stroke="#f8dfa0" stroke-width="3"/>';
+ const inner='<path d="M170 51 240 80 232 177Q218 226 170 258 122 226 108 177L100 80Z" fill="none" stroke="#a97b36" stroke-width="2"/>';
+ const star='<path d="M170 91 187 126 226 132 198 159 205 198 170 179 135 198 142 159 114 132 153 126Z" fill="url(#goldShield)" stroke="#fff1bd" stroke-width="3" stroke-linejoin="round" filter="url(#shieldGlow)"/><path d="M170 103 170 179" stroke="#fff5d4" stroke-width="1.5" opacity=".6"/>';
+ const crownGem='<path d="M170 42 182 55 170 68 158 55Z" fill="url(#iceGem)" stroke="#f5ffff" stroke-width="2"/>';
+ const sideGems='<g fill="url(#iceGem)" stroke="#e8ffff" stroke-width="1.5"><path d="M105 137 114 127 123 137 114 147Z"/><path d="M235 137 244 127 253 137 244 147Z"/></g>';
+ const wingShape='<g fill="url(#goldShield)" stroke="#fff0b5" stroke-width="3" stroke-linejoin="round"><path d="M91 105Q53 65 24 76Q43 96 31 116Q54 114 47 139Q69 132 96 160L111 137Z"/><path d="M249 105Q287 65 316 76Q297 96 309 116Q286 114 293 139Q271 132 244 160L229 137Z"/></g><g fill="none" stroke="#805a27" stroke-width="3" stroke-linecap="round"><path d="M88 112 49 86 65 119 43 127 91 146M252 112 291 86 275 119 297 127 249 146"/></g>';
+ const grandWings='<g fill="url(#goldShield)" stroke="#fff3c4" stroke-width="3"><path d="M91 112Q51 69 17 78Q37 101 22 122Q52 120 38 151Q70 139 105 169L120 140Z"/><path d="M249 112Q289 69 323 78Q303 101 318 122Q288 120 302 151Q270 139 235 169L220 140Z"/></g><g fill="none" stroke="#8a642c" stroke-width="3"><path d="M91 119 43 89 61 126 34 137 95 153M249 119 297 89 279 126 306 137 245 153"/></g>';
+ const studs='<g fill="url(#goldEdge)" stroke="#fff0ba" stroke-width="2"><circle cx="111" cy="159" r="6"/><circle cx="229" cy="159" r="6"/><circle cx="128" cy="218" r="5"/><circle cx="212" cy="218" r="5"/></g>';
+ let art='';
+ if(level===1) art=shape()+face+star;
+ if(level===2) art=shape(0,0,1.02)+shape(0,0,0.91,'none','#f7dc91',3)+face+inner+star;
+ if(level===3) art=shape(0,0,1.04)+shape(0,0,0.94,'none','#fff0b2',3)+face+inner+crownGem+sideGems+star;
+ if(level===4) art=wingShape+shape(0,0,1.03)+shape(0,0,0.94,'none','#fff0b2',3)+face+inner+crownGem+sideGems+studs+star;
+ if(level===5) art=grandWings+shape(0,0,1.07)+shape(0,0,0.96,'none','#fff3c2',4)+shape(0,0,0.88,'none','#b9873e',2)+face+inner+crownGem+sideGems+studs+star;
+ if(level===6) art=grandWings+shape(0,0,1.12)+shape(0,0,1.01,'none','#fff8d8',4)+shape(0,0,0.93,'none','#d8b45f',3)+face+inner+'<path d="M170 27 184 42 170 57 156 42Z M170 264 184 279 170 294 156 279Z" fill="url(#iceGem)" stroke="#f5ffff" stroke-width="2"/>'+crownGem+sideGems+studs+star;
+ const label='<text x="170" y="239" text-anchor="middle" fill="#f8e8b8" font-size="18" font-weight="bold" letter-spacing="2" stroke="#11120c" stroke-width="2" paint-order="stroke">VIP '+level+'</text>';
+ return defs+art+label;
 }
 function openVIP(){renderVIP();go('vip')}
 function renderVIP(){
