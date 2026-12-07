@@ -227,6 +227,7 @@ body.profile-mode .nav{display:none!important}
 .vip-feature{display:flex;align-items:center;gap:11px;background:#11120d;border:1px solid #39321f;border-radius:13px;padding:12px;margin:8px 0}.vip-feature-icon{width:42px;height:42px;border-radius:11px;background:#302b1b;display:grid;place-items:center;color:#e8d18c;font-size:21px;flex-shrink:0}.vip-feature b{display:block;color:#e8d18c;font-size:13px}.vip-feature small{display:block;color:#b6b49e;font-size:11px;margin-top:4px;line-height:1.6}
 .vip-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.vip-tabs button{padding:11px;border:1px solid #66552f;border-radius:12px;background:#11110d;color:#d9c48c}.vip-tabs button.active{background:linear-gradient(#ffe2a0,#d99a37);color:#17100a;border-color:#f4d18f}
 .vip-gift-row{display:flex;justify-content:space-between;gap:8px;padding:11px 2px;border-bottom:1px solid #3b3423;color:#e5ce95;font-size:12px}.vip-gift-row:last-child{border:0}.vip-gift-day{color:#a98c50;white-space:nowrap}.vip-gift-row b{font-weight:normal;text-align:left}
+.vip-feature-icon svg{display:block;width:27px;height:27px;filter:drop-shadow(0 0 5px #c79b4a55)}.vip-feature-icon{background:radial-gradient(circle at 35% 25%,#39321e,#11120d 72%);border:1px solid #8d713c;box-shadow:inset 0 0 10px #000,0 0 8px #b58a4820}.vip-feature{border-color:#51452b;background:linear-gradient(115deg,#19190f,#10110d)}.vip-feature b{color:#f0d28b}.vip-feature small{color:#c1b394}
 </style></head>
 <body class="auth-mode auth-login-mode"><main class="app">
 <section id="login" class="screen active"><div class="auth-screen"><div class="auth-brand"><div class="auth-emblem" aria-label="Hala Manoply logo"><img class="auth-logo" src="file_00000000d2988210abeddf3dbb8ce725.png" alt="HALA MANOPLY"></div><h1>HALA MANOPLY</h1><p>WORLD OF GAMES</p></div><div class="auth-card"><h2>تسجيل الدخول</h2><p class="auth-desc">سجّل دخولك وارجع إلى عالم التحديات.</p><form onsubmit="demoLogin(event)"><label class="auth-field" for="loginEmail">البريد الإلكتروني</label><input class="auth-input" id="loginEmail" type="email" placeholder="example@email.com" autocomplete="email" required><label class="auth-field" for="loginPassword">كلمة المرور</label><input class="auth-input" id="loginPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" minlength="6" required><button class="auth-submit" type="submit">دخول إلى حسابي</button></form><button class="guest-submit" type="button" onclick="guestLogin()">دخول كزائر　←</button><div class="auth-links"><button class="auth-link" onclick="authGo('forgot')">نسيت كلمة المرور؟</button><button class="auth-link" onclick="authGo('register')">إنشاء حساب جديد</button></div><div id="loginMessage" class="auth-message"></div></div><p class="auth-note">بتسجيل الدخول أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p></div></section>
@@ -363,11 +364,47 @@ function shieldMarkup(level){
  return defs+art+label;
 }
 function openVIP(){renderVIP();go('vip')}
+function vipFeatureIcon(level,index){
+ const art=[
+ '<path d="M12 2 15 8l6.5 1-4.7 4.6 1.1 6.5L12 17l-5.9 3.1 1.1-6.5L2.5 9 9 8Z"/>',
+ '<path d="M4 7h16v14H4zM2 7l2-4h16l2 4M9 12h6"/>',
+ '<path d="M4 5h16v14H4zM8 9h8M8 13h5"/>',
+ '<path d="M12 3v18M4 8h16M4 16h16"/>',
+ '<path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6Z M8 12l3 3 5-6"/>',
+ '<path d="M12 3 14.8 8.7 21 9.6l-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/>',
+ '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',
+ '<path d="M4 12a8 8 0 0 1 16 0v5h-4v-6h4M4 11h4v6H4zM8 20h8"/>',
+ '<path d="M3 8 12 3l9 5v12H3zM7 12h10M7 16h6"/>',
+ '<path d="M12 2 15 9l7 3-7 3-3 7-3-7-7-3 7-3Z"/>',
+ '<path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/>',
+ '<path d="M12 2 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6Z M8 12h8M12 8v8"/>',
+ '<path d="M4 18 12 3l8 15H4zM8 14h8"/>',
+ '<path d="M3 7h18v13H3zM7 7V4h10v3M7 12h10M7 16h6"/>',
+ '<path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/>',
+ '<path d="M12 3 14 9l6 3-6 3-2 6-2-6-6-3 6-3Z"/>',
+ '<path d="M4 5h16v14H4zM8 9h8M8 13h5M8 17h8"/>',
+ '<path d="M12 2 21 7v10l-9 5-9-5V7zM8 12l3 3 5-6"/>',
+ '<path d="M3 18 8 6l4 8 4-8 5 12M5 21h14"/>',
+ '<path d="M12 2 14.5 8 21 9l-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6.5-1Z"/>',
+ '<path d="M4 4h16v16H4zM8 8h8v8H8z"/>',
+ '<path d="M12 2 3 7v10l9 5 9-5V7zM8 12h8"/>',
+ '<path d="M5 20V8l7-5 7 5v12M9 20v-6h6v6"/>',
+ '<path d="M12 2v20M5 6l14 12M19 6 5 18M3 12h18"/>',
+ '<path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h4"/>',
+ '<path d="M12 2 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6zM9 12l2 2 4-5"/>',
+ '<path d="M3 19 8 5l4 8 4-8 5 14M6 19h12"/>',
+ '<path d="M12 2 15 8l7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>',
+ '<path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8M8 16h5"/>',
+ '<path d="M12 2 2 8l10 6 10-6-10-6ZM4 12l8 5 8-5M4 16l8 5 8-5"/>'
+ ];
+ const path=art[((level-1)*5+index)%art.length];
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="vipIconGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b5"/><stop offset=".55" stop-color="#d8ad58"/><stop offset="1" stop-color="#89602b"/></linearGradient></defs><g stroke="url(#vipIconGold)">'+path+'</g><circle cx="12" cy="12" r="10.5" stroke="#b58b45" opacity=".22"/></svg>';
+}
 function renderVIP(){
  const grid=document.getElementById('vipLevelGrid');if(!grid)return;
  grid.innerHTML=vipLevels.map((v,i)=>'<button class="vip-level-btn '+(vipSelected===i+1?'active':'')+'" onclick="selectVip('+(i+1)+')"><b>VIP '+(i+1)+'</b><br><small>'+v.p+'</small></button>').join('');
  const v=vipLevels[vipSelected-1];document.getElementById('vipShieldName').textContent=v.n;document.getElementById('vipPointLabel').textContent=v.p+' نقطة';document.getElementById('vipLevelName').textContent='VIP '+vipSelected;document.getElementById('vipShieldArt').innerHTML=shieldMarkup(vipSelected);
- const list=document.getElementById('vipFeaturesList');list.innerHTML=v.f.map(x=>'<div class="vip-feature"><div class="vip-feature-icon">'+x[0]+'</div><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div></div>').join('');
+ const list=document.getElementById('vipFeaturesList');list.innerHTML=v.f.map((x,i)=>'<div class="vip-feature"><div class="vip-feature-icon">'+vipFeatureIcon(vipSelected,i)+'</div><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div></div>').join('');
  document.getElementById('vipGiftsList').innerHTML='<p class="notice">مكافآت أسبوعية تتطور مع رتبة عضويتك · تُجدّد وفق توقيت الخادم</p>'+v.g.map((x,i)=>'<div class="vip-gift-row"><span class="vip-gift-day">اليوم '+(i+1)+'</span><b>'+x+'</b></div>').join('');
  document.getElementById('vipPrev').disabled=vipSelected===1;document.getElementById('vipNext').disabled=vipSelected===6;setVipTab(vipTab);
 }
