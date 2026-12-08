@@ -337,31 +337,22 @@ const vipLevels=[
 let vipSelected=1;let vipTab='features';
 function shieldMarkup(level){
  const defs='<defs>'+
- '<linearGradient id="goldShield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7cf"/><stop offset=".2" stop-color="#f5d77d"/><stop offset=".48" stop-color="#98652b"/><stop offset=".72" stop-color="#f7df9a"/><stop offset="1" stop-color="#68451d"/></linearGradient>'+
- '<linearGradient id="goldEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#d9b65f"/><stop offset="1" stop-color="#8a5c25"/></linearGradient>'+
- '<linearGradient id="shieldFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#354033"/><stop offset="1" stop-color="#07110d"/></linearGradient>'+
- '<linearGradient id="iceGem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3ffff"/><stop offset=".5" stop-color="#9ce5e3"/><stop offset="1" stop-color="#4a9c9c"/></linearGradient>'+
- '<filter id="shieldGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
- const outer='<path d="M170 18 278 62 267 185Q250 261 170 306 90 261 73 185L62 62Z" fill="url(#goldShield)" stroke="#fff5c8" stroke-width="4" stroke-linejoin="round"/>';
- const layer2='<path d="M170 31 263 69 253 181Q238 244 170 283 102 244 87 181L77 69Z" fill="none" stroke="#f9e5a4" stroke-width="5"/>';
- const face='<path d="M170 48 246 80 238 178Q224 231 170 266 116 231 102 178L94 80Z" fill="url(#shieldFace)" stroke="#f8e7b2" stroke-width="3"/>';
- const inner='<path d="M170 61 232 88 225 175Q213 218 170 247 127 218 115 175L108 88Z" fill="none" stroke="#bd9148" stroke-width="2.5"/>';
- const star='<path d="M170 91 191 130 235 137 203 168 211 213 170 192 129 213 137 168 105 137 149 130Z" fill="url(#goldShield)" stroke="#fff2c2" stroke-width="3.5" stroke-linejoin="round" filter="url(#shieldGlow)"/><path d="M170 102 170 190" stroke="#fff9dc" stroke-width="2" opacity=".6"/>';
- const gemTop='<path d="M170 39 184 56 170 73 156 56Z" fill="url(#iceGem)" stroke="#f4ffff" stroke-width="2"/>';
- const gemSide='<g fill="url(#iceGem)" stroke="#f5ffff" stroke-width="2"><path d="M105 143 116 130 127 143 116 156Z"/><path d="M235 143 246 130 257 143 246 156Z"/></g>';
- const studs='<g fill="url(#iceGem)" stroke="#f6e6b0" stroke-width="3"><circle cx="111" cy="193" r="9"/><circle cx="229" cy="193" r="9"/><circle cx="132" cy="239" r="7"/><circle cx="208" cy="239" r="7"/></g>';
- const wings='<g stroke-linejoin="round"><path d="M91 108Q53 61 18 75Q39 98 22 119Q53 115 39 146Q68 135 105 165L119 137Z M249 108Q287 61 322 75Q301 98 318 119Q287 115 301 146Q272 135 235 165L221 137Z" fill="url(#goldShield)" stroke="#fff2c4" stroke-width="4"/><path d="M90 113 43 82 61 121 35 132 96 151M250 113 297 82 279 121 305 132 244 151" fill="none" stroke="#8c642e" stroke-width="3"/><path d="M27 87Q2 77 12 112Q19 135 38 146M313 87Q338 77 328 112Q321 135 302 146" fill="none" stroke="url(#iceGem)" stroke-width="7" stroke-linecap="round"/></g>';
- const grandWings='<g stroke-linejoin="round"><path d="M92 112Q48 63 12 78Q32 101 17 126Q48 119 31 155Q67 139 109 174L125 140Z M248 112Q292 63 328 78Q308 101 323 126Q292 119 309 155Q273 139 231 174L215 140Z" fill="url(#goldShield)" stroke="#fff5cf" stroke-width="4"/><path d="M91 119 35 84 57 128 27 140 98 160M249 119 305 84 283 128 313 140 242 160" fill="none" stroke="#8c642e" stroke-width="3"/><path d="M20 91Q-2 78 8 120Q17 151 42 159M320 91Q342 78 332 120Q323 151 298 159" fill="none" stroke="url(#iceGem)" stroke-width="8" stroke-linecap="round"/></g>';
- const bottomGem='<path d="M170 273 184 290 170 307 156 290Z" fill="url(#iceGem)" stroke="#f7ffff" stroke-width="2"/>';
- let art='';
- if(level===1) art=outer+face+star;
- if(level===2) art=outer+layer2+face+inner+star;
- if(level===3) art=outer+layer2+face+inner+gemTop+gemSide+star;
- if(level===4) art=wings+outer+layer2+face+inner+gemTop+gemSide+studs+star;
- if(level===5) art=grandWings+outer+layer2+face+inner+gemTop+gemSide+studs+star;
- if(level===6) art=grandWings+outer+layer2+'<path d="M170 24 184 41 170 58 156 41Z" fill="url(#iceGem)" stroke="#f5ffff" stroke-width="2"/>'+face+inner+gemTop+gemSide+studs+bottomGem+star;
- const label='<text x="170" y="244" text-anchor="middle" fill="#f8e8b8" font-size="17" font-weight="bold" letter-spacing="1.5" stroke="#11120c" stroke-width="2" paint-order="stroke">VIP '+level+'</text>';
- return defs+art+label;
+ '<linearGradient id="royalGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0ae"/><stop offset=".28" stop-color="#d5a83e"/><stop offset=".55" stop-color="#80551b"/><stop offset=".78" stop-color="#f8d978"/><stop offset="1" stop-color="#9c6a22"/></linearGradient>'+
+ '<linearGradient id="royalFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b5a27"/><stop offset=".5" stop-color="#252719"/><stop offset="1" stop-color="#080b08"/></linearGradient>'+
+ '<radialGradient id="royalGem"><stop offset="0" stop-color="#fff6c6"/><stop offset=".35" stop-color="#f8d36b"/><stop offset="1" stop-color="#8d4f12"/></radialGradient>'+
+ '<filter id="royalGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+ const halo='<circle cx="150" cy="145" r="'+(76+level*7)+'" fill="#d9a93d" opacity=".10" filter="url(#royalGlow)"/>';
+ const wings=level>=2?'<path d="M104 87Q48 28 30 75Q63 68 88 122Q47 105 28 130Q74 132 108 157Z M196 87Q252 28 270 75Q237 68 212 122Q253 105 272 130Q226 132 192 157Z" fill="url(#royalGold)" stroke="#f8da83" stroke-width="2"/><path d="M104 91 53 68 87 112M196 91 247 68 213 112" fill="none" stroke="#fff0b5" stroke-width="2"/>' : '';
+ const crown=level>=4?'<path d="M111 57 88 24 123 39 150 7 177 39 212 24 189 57" fill="none" stroke="url(#royalGold)" stroke-width="8" stroke-linejoin="round"/><circle cx="150" cy="18" r="7" fill="url(#royalGem)"/>' : '';
+ const outer='<path d="M150 34 220 70 231 157Q220 235 150 282Q80 235 69 157L80 70Z" fill="url(#royalGold)" stroke="#fff0b5" stroke-width="3"/>';
+ const inner='<path d="M150 46 208 78 217 155Q205 222 150 264Q95 222 83 155L92 78Z" fill="url(#royalFace)" stroke="#6e4c1d" stroke-width="4"/><path d="M150 55 198 82 205 154Q194 211 150 247Q106 211 95 154L102 82Z" fill="none" stroke="#d7b65d" stroke-width="2"/>';
+ const lines='<path d="M150 65V236M100 103H200M91 157H209" stroke="#b58a3e" opacity=".55" stroke-width="1.5"/>';
+ const crest='<path d="M150 76 177 110 150 145 123 110Z" fill="url(#royalGold)" stroke="#fff0b5" stroke-width="2"/><path d="M150 88 166 110 150 132 134 110Z" fill="url(#royalGem)" stroke="#fce6a0" stroke-width="1.5"/><circle cx="150" cy="110" r="7" fill="#fff1b9"/><path d="M150 153 170 179 150 213 130 179Z" fill="url(#royalGold)" stroke="#f6d982" stroke-width="2"/><path d="M150 163 160 179 150 195 140 179Z" fill="url(#royalGem)"/>';
+ const sideGems=Array.from({length:level+1},(_,i)=>'<circle cx="'+(i%2===0?91:209)+'" cy="'+(119+Math.floor(i/2)*24)+'" r="'+(level>=3?5:3.5)+'" fill="url(#royalGem)" stroke="#f6d982" stroke-width="1"/>').join('');
+ const ornaments=level>=3?'<path d="M109 202Q150 229 191 202" fill="none" stroke="#d5ae58" stroke-width="2"/><path d="M88 145 55 163 89 170M212 145 245 163 211 170" fill="none" stroke="url(#royalGold)" stroke-width="'+(level+1)+'" stroke-linejoin="round"/>' : '';
+ const extra=level>=5?'<path d="M150 0V27M140 10 150 0 160 10M64 95 45 85 60 113M236 95 255 85 240 113" stroke="#fff0b5" stroke-width="3" fill="none"/><circle cx="150" cy="179" r="36" fill="none" stroke="#f3d27a" opacity=".35" stroke-width="2"/>' : '';
+ const tip='<path d="M150 282 139 295 150 291 161 295Z" fill="url(#royalGold)"/>';
+ return defs+halo+wings+crown+outer+inner+lines+crest+sideGems+ornaments+extra+tip;
 }
 function openVIP(){renderVIP();go('vip')}
 function vipFeatureIcon(level,index){
