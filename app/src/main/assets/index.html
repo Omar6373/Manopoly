@@ -277,6 +277,64 @@ body.home-mode .home-game button:active{transform:scale(.96);filter:brightness(1
 @media(max-width:370px){body.home-mode .home-logo-space{height:108px}body.home-mode .home-game-art{height:94px}}
 @media(prefers-reduced-motion:reduce){body.home-mode #home:before,body.home-mode #home:after,body.home-mode .home-logo,body.home-mode .home-logo-space:before,body.home-mode .home-game-art img,body.home-mode .home-game:after,body.home-mode .home-shortcut:after{animation:none!important}body.home-mode .home-game,body.home-mode .home-shortcut,body.home-mode .home-game-art img{transition:none!important}}
 
+
+/* HM mirror-floor logo treatment: scoped to the home screen */
+body.home-mode .home-logo-space{
+  height:158px!important;
+  overflow:visible;
+  isolation:isolate;
+  transform-style:preserve-3d;
+}
+body.home-mode .home-logo-space:after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  left:50%;
+  top:calc(50% + 39px);
+  width:min(220px,78vw);
+  height:66px;
+  transform:translateX(-50%) scaleY(-1);
+  transform-origin:top center;
+  background-image:url("file_00000000d2988210abeddf3dbb8ce725.png");
+  background-repeat:no-repeat;
+  background-position:center top;
+  background-size:contain;
+  opacity:.22;
+  filter:blur(1.2px) brightness(1.15);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.52),transparent 88%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.52),transparent 88%);
+  animation:hmMirrorReflection 4.8s ease-in-out infinite;
+  pointer-events:none;
+}
+body.home-mode .home-logo{
+  z-index:2;
+  transform-origin:50% 55%;
+  animation:hmMirrorLogo 4.8s ease-in-out infinite;
+  filter:drop-shadow(0 5px 8px rgba(0,0,0,.75)) drop-shadow(0 0 9px rgba(225,177,89,.32));
+}
+body.home-mode .home-logo-space:before{
+  z-index:1;
+  width:min(220px,78vw);
+  height:88px;
+  top:44%;
+  background:radial-gradient(ellipse,rgba(239,190,105,.22),rgba(196,137,49,.08) 38%,transparent 72%);
+}
+@keyframes hmMirrorLogo{
+  0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 5px 8px rgba(0,0,0,.75)) drop-shadow(0 0 8px rgba(225,177,89,.28))}
+  45%,58%{transform:translateY(-3px) scale(1.015);filter:brightness(1.22) drop-shadow(0 6px 10px rgba(0,0,0,.7)) drop-shadow(0 0 19px rgba(255,201,105,.72))}
+}
+@keyframes hmMirrorReflection{
+  0%,100%{opacity:.13;filter:blur(1.8px) brightness(.9)}
+  48%,58%{opacity:.31;filter:blur(1px) brightness(1.35)}
+}
+@media(max-width:370px){
+  body.home-mode .home-logo-space{height:142px!important}
+  body.home-mode .home-logo-space:after{width:190px;height:55px;top:calc(50% + 34px)}
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-mode .home-logo,body.home-mode .home-logo-space:after{animation:none!important}
+}
+
 </style></head>
 <body class="auth-mode auth-login-mode"><main class="app">
 <section id="login" class="screen active"><div class="auth-screen"><div class="auth-brand"><div class="auth-emblem" aria-label="Hala Manoply logo"><img class="auth-logo" src="file_00000000d2988210abeddf3dbb8ce725.png" alt="HALA MANOPLY"></div><h1>HALA MANOPLY</h1><p>WORLD OF GAMES</p></div><div class="auth-card"><h2>تسجيل الدخول</h2><p class="auth-desc">سجّل دخولك وارجع إلى عالم التحديات.</p><form onsubmit="demoLogin(event)"><label class="auth-field" for="loginEmail">البريد الإلكتروني</label><input class="auth-input" id="loginEmail" type="email" placeholder="example@email.com" autocomplete="email" required><label class="auth-field" for="loginPassword">كلمة المرور</label><input class="auth-input" id="loginPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" minlength="6" required><button class="auth-submit" type="submit">دخول إلى حسابي</button></form><button class="guest-submit" type="button" onclick="guestLogin()">دخول كزائر　←</button><div class="auth-links"><button class="auth-link" onclick="authGo('forgot')">نسيت كلمة المرور؟</button><button class="auth-link" onclick="authGo('register')">إنشاء حساب جديد</button></div><div id="loginMessage" class="auth-message"></div></div><p class="auth-note">بتسجيل الدخول أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p></div></section>
