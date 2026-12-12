@@ -448,7 +448,7 @@ async function selectRoomSeat(n){
 }
 function renderActiveRoomSeats(members){
  const row=document.querySelector('.room-player-row');if(!row)return;
- const capacity=Math.max(5,Math.min(30,Number((activeRoomRoom&&activeRoomRoom.mic_capacity)||5)));
+ const capacity=Math.max(1,Math.min(30,row.querySelectorAll('.room-player[data-room-seat]').length||5));
  const bySeat=new Map((members||[]).filter(m=>m.mic_seat!==null&&m.mic_seat!==undefined).map(m=>[Number(m.mic_seat),m]));
  const current=activeRoomUser&&members.find(m=>m.user_id===activeRoomUser.id);
  currentRoomSeat=current&&current.mic_seat?Number(current.mic_seat):0;
@@ -461,7 +461,7 @@ function renderActiveRoomSeats(members){
   const avatar=document.createElement('span');avatar.className='room-player-avatar';
   if(member&&member.avatar_url&&/^https?:\\/\\//i.test(member.avatar_url)){
    const img=document.createElement('img');img.src=member.avatar_url;img.alt='';img.referrerPolicy='no-referrer';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';avatar.appendChild(img);
-  }else avatar.textContent=member?(String(member.display_name||'عضو').trim().charAt(0)||'👤'):((window.roomMicIcon||roomMicIcon));
+  }else if(member){avatar.textContent=(String(member.display_name||'عضو').trim().charAt(0)||'👤')}else{avatar.innerHTML=roomMicIcon}
   const name=document.createElement('b');name.textContent=member?(member.display_name||'عضو'):String(n);
   b.append(avatar,name);
   if(member&&member.mic_state==='muted'){const state=document.createElement('small');state.textContent='مكتوم';b.appendChild(state)}
