@@ -410,10 +410,10 @@ function setVipTab(t){vipTab=t;document.getElementById('vipFeaturesList').hidden
 
 function authGo(id){document.body.classList.remove('home-mode','auth-login-mode');document.body.classList.add('auth-mode');if(id==='login')document.body.classList.add('auth-login-mode');document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));window.scrollTo(0,0)}
 function showAuthMessage(id,msg){const el=document.getElementById(id);el.textContent=msg;el.classList.add('show')}
-function guestLogin(){go("home");}
-function demoLogin(e){e.preventDefault();showAuthMessage('loginMessage','هذا نموذج تجريبي للواجهة. تسجيل الدخول الفعلي سيتفعّل بعد ربط نظام الحسابات الآمن.');}
-function demoRegister(e){e.preventDefault();const p=document.getElementById('regPassword').value,c=document.getElementById('regConfirm').value;if(p!==c){showAuthMessage('registerMessage','كلمتا المرور غير متطابقتين.');return}showAuthMessage('registerMessage','النموذج استلم البيانات محلياً للتحقق من الواجهة فقط. لم يتم إنشاء حساب أو حفظ كلمة المرور.');}
-function demoForgot(e){e.preventDefault();showAuthMessage('forgotMessage','تم التحقق من صيغة البريد في النموذج. إرسال رابط الاستعادة سيعمل بعد ربط خدمة الحسابات.');}
+async function guestLogin(){try{await HalaRoomAPI.signInGuest();go('home');}catch(err){showAuthMessage('loginMessage',HalaRoomAPIErrorMessage(err));}}
+async function demoLogin(e){e.preventDefault();try{await HalaRoomAPI.signIn(document.getElementById('loginEmail').value.trim(),document.getElementById('loginPassword').value);go('home');}catch(err){showAuthMessage('loginMessage',HalaRoomAPIErrorMessage(err));}}
+async function demoRegister(e){e.preventDefault();const p=document.getElementById('regPassword').value,c=document.getElementById('regConfirm').value;if(p!==c){showAuthMessage('registerMessage','كلمتا المرور غير متطابقتين.');return}try{const r=await HalaRoomAPI.signUp(document.getElementById('regEmail').value.trim(),p,document.getElementById('regName').value.trim());showAuthMessage('registerMessage',r.session?'تم إنشاء الحساب بنجاح.':'تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.');}catch(err){showAuthMessage('registerMessage',HalaRoomAPIErrorMessage(err));}}
+async function demoForgot(e){e.preventDefault();try{await HalaRoomAPI.resetPassword(document.getElementById('forgotEmail').value.trim());showAuthMessage('forgotMessage','إذا كان البريد مسجلاً، ستصلك رسالة استعادة كلمة المرور.');}catch(err){showAuthMessage('forgotMessage',HalaRoomAPIErrorMessage(err));}}
 
 function go(id){const target=document.getElementById(id);if(!target)return;document.body.classList.remove('auth-mode','auth-login-mode','profile-mode','store-mode','home-mode','room-mode');if(id==='room')document.body.classList.add('room-mode');else document.body.classList.add('main-mode');if(id==='home')document.body.classList.add('home-mode');if(id==='profile')document.body.classList.add('profile-mode');if(id==='store')document.body.classList.add('store-mode');document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));target.classList.add('active');const navId=id==='home'?'games':id==='league'?'tasks':id==='friends'?'friends':id==='chats'?'conversations':id;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===navId));document.getElementById('powerMenu')?.classList.remove('show');window.scrollTo(0,0)}
 
@@ -493,6 +493,6 @@ function toggleRoomVolume(){const b=document.getElementById('roomVolumeBtn');con
 function insertRoomEmoji(){const area=document.querySelector('.room-main-area');let pop=document.getElementById('roomEmojiPop');if(pop){pop.remove();return}pop=document.createElement('div');pop.id='roomEmojiPop';pop.className='room-emoji-pop';['😀','😂','❤️','🔥','👏','😍'].forEach(function(e){const b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=function(){const input=document.getElementById('roomMessageInput');input.value+=e;input.focus();pop.remove()};pop.appendChild(b)});area.appendChild(pop)}
 
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
-</script><!-- VIP shield collection redesign v2 --><script src="room-api.js"></script>
+</script><!-- VIP shield collection redesign v2 --><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="room-api.js"></script>
 <script src="room-system.js"></script>
 </body></html>
