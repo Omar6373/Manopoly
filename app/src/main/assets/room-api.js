@@ -13,6 +13,8 @@ window.HalaRoomAPI={
 isConfigured:()=>true, projectUrl:URL,
 getSession:async()=>{const r=await client.auth.getSession();fail(r.error);return r.data.session;},
 getUser:async()=>{const r=await client.auth.getUser();fail(r.error);return r.data.user;},
+getCurrentUser:async()=>{const r=await client.auth.getUser();fail(r.error);return r.data.user;},
+listMembers:async(id)=>data(client.from('room_members').select('user_id,role,mic_state,joined_at').eq('room_id',id).order('joined_at',{ascending:true})),
 signIn:async(email,password)=>{const r=await client.auth.signInWithPassword({email,password});fail(r.error);return r.data;},
 signUp:async(email,password,name)=>{const r=await client.auth.signUp({email,password,options:{data:{display_name:name}}});fail(r.error);return r.data;},
 signInGuest:async()=>{const r=await client.auth.signInAnonymously();fail(r.error);return r.data;},
