@@ -121,6 +121,17 @@ grant execute on function private.is_room_member(uuid) to authenticated;
 grant execute on function private.is_room_moderator(uuid) to authenticated;
 grant execute on function private.is_room_owner(uuid) to authenticated;
 
+-- Make this setup safe to re-run if an earlier attempt stopped part-way through.
+drop policy if exists "Discover public rooms or own rooms" on public.rooms;
+drop policy if exists "Owners update their room" on public.rooms;
+drop policy if exists "Members can read room membership" on public.room_members;
+drop policy if exists "Members can read room messages" on public.room_messages;
+drop policy if exists "Members can send messages as themselves" on public.room_messages;
+drop policy if exists "Moderators can read moderation logs" on public.room_moderation_logs;
+drop policy if exists "Members can read room gift events" on public.room_gift_events;
+drop policy if exists "Room members can receive private room realtime" on realtime.messages;
+drop policy if exists "Room members can send private room realtime" on realtime.messages;
+
 -- Public rooms can be discovered; private rooms are visible only to their members.
 create policy "Discover public rooms or own rooms"
 on public.rooms for select to anon, authenticated
@@ -224,7 +235,8 @@ create or replace function public.set_room_password(p_room_id uuid, p_password t
 returns void
 language plpgsql security definer
 set search_path = ''
-as $
+as $$
+
 declare
   v_user_id uuid := (select auth.uid());
 begin
