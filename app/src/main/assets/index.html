@@ -439,6 +439,7 @@ async function selectRoomSeat(n){
  if(!activeRoomId||!activeRoomUser){alert('ادخل غرفة حقيقية أولاً');return}
  const target=document.querySelector('.room-player[data-room-seat="'+n+'"]');
  if(!target)return;
+ if(target.dataset.userId&&target.dataset.userId!==activeRoomUser.id)return;
  const isMine=target.dataset.userId===activeRoomUser.id;
  try{
   await HalaRoomAPI.setMicSeat(activeRoomId,isMine?null:n);
