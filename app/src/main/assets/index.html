@@ -493,4 +493,5 @@ function toggleRoomVolume(){const b=document.getElementById('roomVolumeBtn');con
 function insertRoomEmoji(){const area=document.querySelector('.room-main-area');let pop=document.getElementById('roomEmojiPop');if(pop){pop.remove();return}pop=document.createElement('div');pop.id='roomEmojiPop';pop.className='room-emoji-pop';['😀','😂','❤️','🔥','👏','😍'].forEach(function(e){const b=document.createElement('button');b.type='button';b.textContent=e;b.onclick=function(){const input=document.getElementById('roomMessageInput');input.value+=e;input.focus();pop.remove()};pop.appendChild(b)});area.appendChild(pop)}
 
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
-</script><!-- VIP shield collection redesign v2 --></body></html>
+</script><!-- VIP shield collection redesign v2 --><script src="room-system.js"></script>
+</body></html>
