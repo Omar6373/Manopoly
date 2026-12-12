@@ -435,14 +435,52 @@ function startGame(){const bet=document.getElementById('bet').value,players=docu
 function enterRoom(name='روم الأصدقاء',id=null){activeRoomId=id||activeRoomId;document.getElementById('activeRoomName').textContent=name;go('room');updateRoomChatPosition();renderRoomChatHistory()}
 let roomMicMuted=true;let currentRoomSeat=1;let roomChatMessages=[];
 const roomMicIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg>';
-function selectRoomSeat(n){const target=document.querySelector('.room-player[data-room-seat="'+n+'"]');const current=document.querySelector('.room-player[data-room-seat="'+currentRoomSeat+'"]');if(!target||n===currentRoomSeat||target.classList.contains('occupied-seat'))return;if(current){current.classList.remove('current-seat','owner');current.classList.add('seat-leaving');current.querySelector('.room-player-avatar').innerHTML=roomMicIcon;current.querySelector('b').textContent=String(currentRoomSeat);setTimeout(()=>current.classList.remove('seat-leaving'),360)}target.classList.add('current-seat','owner');target.classList.remove('seat-leaving');target.querySelector('.room-player-avatar').textContent='♙';target.querySelector('b').textContent='Guest_5...';currentRoomSeat=n;}
+async function selectRoomSeat(n){
+ if(!activeRoomId||!activeRoomUser){alert('ادخل غرفة حقيقية أولاً');return}
+ const target=document.querySelector('.room-player[data-room-seat="'+n+'"]');
+ if(!target)return;
+ const isMine=target.dataset.userId===activeRoomUser.id;
+ try{
+  await HalaRoomAPI.setMicSeat(activeRoomId,isMine?null:n);
+  currentRoomSeat=isMine?0:n;
+  await loadActiveRoomMembers();
+ }catch(e){alert(roomError(e));}
+}
+function renderActiveRoomSeats(members){
+ const row=document.querySelector('.room-player-row');if(!row)return;
+ const capacity=Math.max(5,Math.min(30,Number((activeRoomRoom&&activeRoomRoom.mic_capacity)||5)));
+ const bySeat=new Map((members||[]).filter(m=>m.mic_seat!==null&&m.mic_seat!==undefined).map(m=>[Number(m.mic_seat),m]));
+ const current=activeRoomUser&&members.find(m=>m.user_id===activeRoomUser.id);
+ currentRoomSeat=current&&current.mic_seat?Number(current.mic_seat):0;
+ row.innerHTML='';
+ for(let n=capacity;n>=1;n--){
+  const member=bySeat.get(n),b=document.createElement('button');
+  b.type='button';b.className='room-player'+(member?' occupied-seat':'')+(member&&member.user_id===activeRoomUser?.id?' owner current-seat':'');
+  b.dataset.roomSeat=String(n);
+  if(member)b.dataset.userId=member.user_id;
+  const avatar=document.createElement('span');avatar.className='room-player-avatar';
+  if(member&&member.avatar_url&&/^https?:\\/\\//i.test(member.avatar_url)){
+   const img=document.createElement('img');img.src=member.avatar_url;img.alt='';img.referrerPolicy='no-referrer';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';avatar.appendChild(img);
+  }else avatar.textContent=member?(String(member.display_name||'عضو').trim().charAt(0)||'👤'):((window.roomMicIcon||roomMicIcon));
+  const name=document.createElement('b');name.textContent=member?(member.display_name||'عضو'):String(n);
+  b.append(avatar,name);
+  if(member&&member.mic_state==='muted'){const state=document.createElement('small');state.textContent='مكتوم';b.appendChild(state)}
+  b.onclick=()=>selectRoomSeat(n);
+  row.appendChild(b);
+ }
+ updateRoomChatPosition();
+}
 async function sendRoomMessage(){const input=document.getElementById('roomMessageInput');if(!input)return;const value=input.value.trim();if(!value)return;if(!activeRoomId||!activeRoomUser){alert('ادخل غرفة حقيقية أولاً');return;}input.disabled=true;try{await HalaRoomAPI.sendMessage(activeRoomId,{sender_id:activeRoomUser.id,body:value});roomChatMessages.push({name:'أنت',text:value});input.value='';renderRoomChatBubbles();renderRoomChatHistory();input.blur();}catch(e){alert(roomError(e));}finally{input.disabled=false;}}
 function updateRoomChatPosition(){const row=document.querySelector('.room-player-row'),bubbles=document.getElementById('roomChatBubbles');if(!row||!bubbles)return;const place=()=>{bubbles.style.top=(row.offsetTop+row.offsetHeight+12)+'px'};place();if(!row.dataset.chatPositionObserved&&'ResizeObserver'in window){const observer=new ResizeObserver(place);observer.observe(row);row.dataset.chatPositionObserved='1';row._chatPositionObserver=observer}if(!window._roomChatResizeBound){window.addEventListener('resize',place);window._roomChatResizeBound=true}}
 function renderRoomChatBubbles(){const box=document.getElementById('roomChatBubbles');if(!box)return;box.innerHTML=roomChatMessages.slice(-4).map(m=>'<div class="room-chat-bubble"><b>'+escapeRoomText(m.name)+'</b><span>'+escapeRoomText(m.text)+'</span></div>').join('');}
 function renderRoomChatHistory(){const box=document.getElementById('roomOverlayPanel');if(!box||!box.classList.contains('room-chat-history'))return;box.innerHTML='<h3>دردشة الغرفة</h3>'+(roomChatMessages.length?roomChatMessages.map(m=>'<p><b>'+escapeRoomText(m.name)+':</b> '+escapeRoomText(m.text)+'</p>').join(''):'<p>لا توجد رسائل بعد.</p>')+'<button style="margin-top:8px;background:#302316;border:1px solid #8e6936;border-radius:12px;padding:7px 14px;color:#e4c17b" onclick="closeRoomPanel()">إغلاق</button>';}
 function escapeRoomText(value){return String(value).replace(/[&<>\"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]})}
 function toggleRoomChatPanel(){const box=document.getElementById('roomOverlayPanel');if(!box)return;if(box.classList.contains('room-chat-history')){closeRoomPanel();return}closeRoomPanel();box.className='room-overlay-panel room-chat-history show';renderRoomChatHistory();}
-function toggleRoomMic(){roomMicMuted=!roomMicMuted;const b=document.getElementById('roomMicBtn');if(!b)return;b.innerHTML=roomMicMuted?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8M4 4l16 16"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg>';b.style.color=roomMicMuted?'#d9c49c':'#f2d18b';}
+async function toggleRoomMic(){
+ roomMicMuted=!roomMicMuted;
+ const b=document.getElementById('roomMicBtn');if(b){b.innerHTML=roomMicMuted?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8M4 4l16 16"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg>';b.style.color=roomMicMuted?'#d9c49c':'#f2d18b';}
+ if(activeRoomId&&currentRoomSeat){try{await HalaRoomAPI.setMicState(activeRoomId,roomMicMuted?'muted':'on');await loadActiveRoomMembers()}catch(e){console.warn('Mic state update failed',e)}}
+}
 function toggleRoomChat(){showModal('<h3>الدردشة</h3><p class="notice">محادثة الغرفة الصوتية</p><input class="auth-input" placeholder="اكتب رسالة..."><div class="modal-actions"><button onclick="closeModal()">إغلاق</button></div>')}
 let communityRooms=[];let communityRoomTab='discover';
 let activeRoomId=null, activeRoomChannel=null, activeRoomUser=null;
@@ -469,7 +507,7 @@ async function submitCreateRoom(){
  const btn=document.getElementById('createRoomSubmit');if(btn){btn.disabled=true;btn.textContent='جارٍ الإنشاء...';}
  try{
   const id=await HalaRoomAPI.createRoom({name,description,is_public:isPublic});
-  closeModal();await refreshCommunityRooms();activeRoomId=id;activeRoomUser=await HalaRoomAPI.getCurrentUser();enterRoom(name,id);if(activeRoomChannel)await HalaRoomAPI.unsubscribeRoom(activeRoomChannel);activeRoomChannel=HalaRoomAPI.subscribeRoom(id,{message:m=>{if(m.sender_id===activeRoomUser?.id)return;roomChatMessages.push({name:'عضو',text:m.body});renderRoomChatBubbles();renderRoomChatHistory();},members:()=>loadActiveRoomMembers()});await loadActiveRoomMembers();
+  closeModal();await refreshCommunityRooms();activeRoomId=id;activeRoomUser=await HalaRoomAPI.getCurrentUser();enterRoom(name,id);if(activeRoomChannel)await HalaRoomAPI.unsubscribeRoom(activeRoomChannel);activeRoomChannel=HalaRoomAPI.subscribeRoom(id,{message:m=>{if(m.sender_id===activeRoomUser?.id)return;roomChatMessages.push({name:'عضو',text:m.body});renderRoomChatBubbles();renderRoomChatHistory();},members:()=>loadActiveRoomMembers()});await HalaRoomAPI.setMicSeat(id,1);await loadActiveRoomMembers();
  }catch(e){alert(roomError(e));if(btn){btn.disabled=false;btn.textContent='إنشاء';}}
 }
 async function joinAndEnterRoom(id,name,password){
@@ -482,9 +520,15 @@ async function joinAndEnterRoom(id,name,password){
   await loadActiveRoomMembers();await loadRoomMessages();
  }catch(e){alert(roomError(e));}
 }
+let activeRoomRoom=null;
 async function loadActiveRoomMembers(){
  if(!activeRoomId)return;
- try{const members=await HalaRoomAPI.listMembers(activeRoomId);const count=document.querySelector('.room-status-line');if(count)count.dataset.memberCount=String(members.length);}catch(e){}
+ try{
+  const [members,room]=await Promise.all([HalaRoomAPI.listMembers(activeRoomId),HalaRoomAPI.getRoom(activeRoomId)]);
+  activeRoomRoom=room;
+  const count=document.querySelector('.room-status-line');if(count){count.dataset.memberCount=String(members.length);const left=count.querySelector('span:first-child');if(left)left.textContent='♙　'+members.length;}
+  renderActiveRoomSeats(members);
+ }catch(e){console.warn('Room members refresh failed',e);}
 }
 async function loadRoomMessages(){
  if(!activeRoomId)return;
@@ -522,7 +566,11 @@ function applyRoomSettings(){
  closeModal();
 }
 function saveRoom(){document.getElementById('powerMenu').classList.remove('show');go('home');alert('تم حفظ الغرفة لهذه الجلسة. يمكنك التنقل، وعند بدء مباراة ستغادر الغرفة.');}
-function leaveRoom(){document.getElementById('powerMenu').classList.remove('show');go('home')}
+async function leaveRoom(){
+ document.getElementById('powerMenu').classList.remove('show');
+ try{if(activeRoomId&&activeRoomUser){await HalaRoomAPI.setMicSeat(activeRoomId,null);await HalaRoomAPI.leaveRoom(activeRoomId)}if(activeRoomChannel)await HalaRoomAPI.unsubscribeRoom(activeRoomChannel)}catch(e){console.warn('Room leave cleanup failed',e)}
+ activeRoomChannel=null;activeRoomId=null;activeRoomRoom=null;currentRoomSeat=0;go('home');
+}
 function openTools(){showModal('<h3>ألعاب داخل الروم</h3><div class="store-grid"><div class="store-item" onclick="closeModal();alert(\'حرب النرد — تجريبي\')"><div class="big">🎲</div><p>حرب النرد</p></div><div class="store-item" onclick="closeModal();alert(\'المربعات — تجريبي\')"><div class="big">▦</div><p>المربعات</p></div><div class="store-item" onclick="closeModal();alert(\'عجلة الحظ — تجريبي\')"><div class="big">🎡</div><p>عجلة الحظ</p></div></div><div class="modal-actions"><button class="cancel" onclick="closeModal()">إغلاق</button></div>')}
 function toggleMusic(btn){btn.innerHTML=btn.dataset.on==='1'?'♫<div style="font-size:9px">موسيقى</div>':'🔇<div style="font-size:9px">مكتومة</div>';btn.dataset.on=btn.dataset.on==='1'?'0':'1'}
 
