@@ -22,7 +22,7 @@ resetPassword:async(email)=>{const r=await client.auth.resetPasswordForEmail(ema
 signOut:async()=>{const r=await client.auth.signOut();fail(r.error);return true;},
 createRoom:async(v)=>data(client.rpc('create_room',{p_name:v.name,p_description:v.description||'',p_is_public:v.is_public!==false})),
 getRoom:async(id)=>data(client.from('rooms').select('*').eq('id',id).single()),
-listRooms:async(params={})=>{let q=client.from('rooms').select('id,name,description,is_public,is_locked,mic_capacity,room_level,room_xp,created_at').eq('is_public',true).order('created_at',{ascending:false}).limit(Math.min(Number(params.limit)||30,100));if(params.query)q=q.ilike('name','%'+String(params.query).replace(/[%,]/g,'')+'%');return data(q);},
+listRooms:async(params={})=>{let q=client.from('rooms').select('id,owner_id,name,description,is_public,is_locked,mic_capacity,room_level,room_xp,created_at').eq('is_public',true).order('created_at',{ascending:false}).limit(Math.min(Number(params.limit)||30,100));if(params.query)q=q.ilike('name','%'+String(params.query).replace(/[%,]/g,'')+'%');return data(q);},
 joinRoom:async(id,v={})=>data(client.rpc('join_room',{p_room_id:id,p_password:v.password||null})),
 leaveRoom:async(id)=>data(client.rpc('leave_room',{p_room_id:id})),
 updateRoom:async(id,v)=>data(client.from('rooms').update(v).eq('id',id).select().single()),
