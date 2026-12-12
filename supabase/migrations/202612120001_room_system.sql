@@ -161,9 +161,14 @@ using (private.is_room_member(room_id));
 
 -- Secret hashes are intentionally inaccessible to client roles.
 revoke all on public.room_secrets from anon, authenticated;
-grant select, insert, update, delete on public.rooms, public.room_members, public.room_messages,
-  public.room_moderation_logs, public.room_gift_events to authenticated;
-grant select on public.rooms to anon;
+revoke all on public.rooms, public.room_members, public.room_messages,
+  public.room_moderation_logs, public.room_gift_events from anon, authenticated;
+grant select on public.rooms to anon, authenticated;
+grant update (name, description, is_public, is_locked, cover_path, settings, updated_at)
+  on public.rooms to authenticated;
+grant select on public.room_members, public.room_messages, public.room_moderation_logs,
+  public.room_gift_events to authenticated;
+grant insert (room_id, sender_id, body) on public.room_messages to authenticated;
 
 -- Creating a room and owner membership is one transaction.
 create or replace function public.create_room(
