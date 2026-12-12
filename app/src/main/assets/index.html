@@ -469,7 +469,7 @@ async function submitCreateRoom(){
  const btn=document.getElementById('createRoomSubmit');if(btn){btn.disabled=true;btn.textContent='جارٍ الإنشاء...';}
  try{
   const id=await HalaRoomAPI.createRoom({name,description,is_public:isPublic});
-  closeModal();await refreshCommunityRooms();await joinAndEnterRoom(id,name);
+  closeModal();await refreshCommunityRooms();activeRoomId=id;activeRoomUser=await HalaRoomAPI.getCurrentUser();enterRoom(name,id);if(activeRoomChannel)await HalaRoomAPI.unsubscribeRoom(activeRoomChannel);activeRoomChannel=HalaRoomAPI.subscribeRoom(id,{message:m=>{if(m.sender_id===activeRoomUser?.id)return;roomChatMessages.push({name:'عضو',text:m.body});renderRoomChatBubbles();renderRoomChatHistory();},members:()=>loadActiveRoomMembers()});await loadActiveRoomMembers();
  }catch(e){alert(roomError(e));if(btn){btn.disabled=false;btn.textContent='إنشاء';}}
 }
 async function joinAndEnterRoom(id,name,password){
