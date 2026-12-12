@@ -28,6 +28,7 @@ updateMember:async()=>{throw new Error('إدارة العضويات تحتاج �
 sendMessage:async(id,v)=>data(client.from('room_messages').insert({room_id:id,sender_id:v.sender_id,body:v.body}).select().single()),
 sendGift:async()=>{throw new Error('إرسال الهدايا والمحفظة يحتاجان تحققاً خادمياً قبل تفعيلهما.');},
 getLogs:async(id)=>data(client.from('room_moderation_logs').select('*').eq('room_id',id).order('created_at',{ascending:false}).limit(100)),
+setRoomPassword:async(id,password)=>data(client.rpc('set_room_password',{p_room_id:id,p_password:password||null})),
 setMicPermission:async()=>{throw new Error('إدارة صلاحيات المايك ستُفعّل عبر إجراء خادم محمي.');},
 subscribeRoom:(id,handlers={})=>{const ch=client.channel('room:'+id,{config:{private:true,presence:{key:'room-'+id},broadcast:{ack:true}}}).on('postgres_changes',{event:'*',schema:'public',table:'room_members',filter:'room_id=eq.'+id},p=>handlers.members&&handlers.members(p)).on('postgres_changes',{event:'INSERT',schema:'public',table:'room_messages',filter:'room_id=eq.'+id},p=>handlers.message&&handlers.message(p.new)).on('broadcast',{event:'room_event'},p=>handlers.event&&handlers.event(p.payload)).subscribe();return ch;},
 unsubscribeRoom:async(ch)=>{if(ch)await client.removeChannel(ch);},
