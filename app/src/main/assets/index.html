@@ -335,6 +335,52 @@ body.home-mode .home-logo-space:before{
   body.home-mode .home-logo,body.home-mode .home-logo-space:after{animation:none!important}
 }
 
+
+/* HM logo sizing refinement based on device screenshots */
+.auth-emblem{
+  width:148px!important;
+  max-width:148px!important;
+  height:148px!important;
+  aspect-ratio:1/1!important;
+  margin:0 auto 12px!important;
+}
+.auth-logo{
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  filter:none!important;
+}
+.home-logo-space{
+  height:188px!important;
+  overflow:visible!important;
+}
+.home-logo{
+  width:260px!important;
+  max-width:260px!important;
+  height:184px!important;
+  object-fit:contain!important;
+  filter:drop-shadow(0 4px 5px rgba(0,0,0,.65))!important;
+}
+body.home-mode .home-logo-space:before{
+  display:none!important;
+  content:none!important;
+}
+body.home-mode .home-logo{
+  animation:hmLogoFloat 5s ease-in-out infinite!important;
+  filter:drop-shadow(0 4px 5px rgba(0,0,0,.65))!important;
+}
+body.home-mode .home-logo-space:after{
+  width:150px!important;
+  height:50px!important;
+  opacity:.12!important;
+  filter:blur(1.5px) grayscale(1)!important;
+}
+@media(max-width:370px){
+  .auth-emblem{width:132px!important;height:132px!important}
+  .home-logo-space{height:166px!important}
+  .home-logo{width:230px!important;max-width:230px!important;height:160px!important}
+}
+
 </style></head>
 <body class="auth-mode auth-login-mode"><main class="app">
 <section id="login" class="screen active"><div class="auth-screen"><div class="auth-brand"><div class="auth-emblem" aria-label="Hala Manoply logo"><img class="auth-logo" src="file:///android_asset/hm_crown_icon.png" alt="HALA MANOPLY"></div><h1>HALA MANOPLY</h1><p>WORLD OF GAMES</p></div><div class="auth-card"><h2>تسجيل الدخول</h2><p class="auth-desc">سجّل دخولك وارجع إلى عالم التحديات.</p><form onsubmit="demoLogin(event)"><label class="auth-field" for="loginEmail">البريد الإلكتروني</label><input class="auth-input" id="loginEmail" type="email" placeholder="example@email.com" autocomplete="email" required><label class="auth-field" for="loginPassword">كلمة المرور</label><input class="auth-input" id="loginPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" minlength="6" required><button class="auth-submit" type="submit">دخول إلى حسابي</button></form><button class="guest-submit" type="button" onclick="guestLogin()">دخول كزائر　←</button><div class="auth-links"><button class="auth-link" onclick="authGo('forgot')">نسيت كلمة المرور؟</button><button class="auth-link" onclick="authGo('register')">إنشاء حساب جديد</button></div><div id="loginMessage" class="auth-message"></div></div><p class="auth-note">بتسجيل الدخول أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p></div></section>
