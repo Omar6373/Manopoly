@@ -255,7 +255,7 @@ begin
     update public.rooms set is_locked = true, updated_at = now() where id = p_room_id;
   end if;
 end;
-$;
+$$;
 
 revoke all on function public.set_room_password(uuid,text) from public;
 grant execute on function public.set_room_password(uuid,text) to authenticated;
