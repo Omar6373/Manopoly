@@ -164,7 +164,7 @@ revoke all on public.room_secrets from anon, authenticated;
 revoke all on public.rooms, public.room_members, public.room_messages,
   public.room_moderation_logs, public.room_gift_events from anon, authenticated;
 grant select on public.rooms to anon, authenticated;
-grant update (name, description, is_public, is_locked, cover_path, settings, updated_at)
+grant update (name, description, is_public, cover_path, settings, updated_at)
   on public.rooms to authenticated;
 grant select on public.room_members, public.room_messages, public.room_moderation_logs,
   public.room_gift_events to authenticated;
@@ -219,6 +219,34 @@ begin
   on conflict (room_id, user_id) do update set last_seen_at = now();
 end;
 $$;
+
+create or replace function public.set_room_password(p_room_id uuid, p_password text default null)
+returns void
+language plpgsql security definer
+set search_path = ''
+as $
+declare
+  v_user_id uuid := (select auth.uid());
+begin
+  if v_user_id is null then raise exception 'Authentication required'; end if;
+  if not exists (select 1 from public.rooms r where r.id = p_room_id and r.owner_id = v_user_id) then
+    raise exception 'Only the room owner can change the room password';
+  end if;
+  if p_password is null or length(p_password) = 0 then
+    delete from public.room_secrets where room_id = p_room_id;
+    update public.rooms set is_locked = false, updated_at = now() where id = p_room_id;
+  else
+    if length(p_password) < 4 or length(p_password) > 64 then raise exception 'Password length must be 4 to 64 characters'; end if;
+    insert into public.room_secrets(room_id, password_hash, updated_at)
+    values (p_room_id, extensions.crypt(p_password, extensions.gen_salt('bf')), now())
+    on conflict (room_id) do update set password_hash = excluded.password_hash, updated_at = now();
+    update public.rooms set is_locked = true, updated_at = now() where id = p_room_id;
+  end if;
+end;
+$;
+
+revoke all on function public.set_room_password(uuid,text) from public;
+grant execute on function public.set_room_password(uuid,text) to authenticated;
 
 create or replace function public.leave_room(p_room_id uuid)
 returns void
