@@ -2,32 +2,43 @@ package com.omarayad.manopoly;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.webkit.WebChromeClient;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
 import android.view.View;
-import android.view.Window;
-import android.view.WindowManager;
+import android.view.animation.AlphaAnimation;
+import android.widget.*;
+import android.text.InputType;
+import java.io.InputStream;
 
 public class MainActivity extends Activity {
-    private WebView web;
-    @Override public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        Window w = getWindow();
-        w.setStatusBarColor(Color.rgb(8,8,8));
-        w.setNavigationBarColor(Color.rgb(8,8,8));
-        w.getDecorView().setSystemUiVisibility(0);
-        web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(8,8,8));
-        web.getSettings().setJavaScriptEnabled(true);
-        web.getSettings().setDomStorageEnabled(true);
-        web.setWebViewClient(new WebViewClient());
-        web.setWebChromeClient(new WebChromeClient());
-        setContentView(web);
-        web.loadUrl("file:///android_asset/index.html");
-    }
-    @Override public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
-    }
+    private final int BG=Color.rgb(8,9,11), PANEL=Color.rgb(20,21,24), GOLD=Color.rgb(220,181,94), MUTED=Color.rgb(157,157,160);
+    private LinearLayout root; private boolean guestMode=false;
+    @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);showSplash();}
+    private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
+    private GradientDrawable shape(int c,int stroke,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));if(stroke!=0)d.setStroke(dp(1),stroke);return d;}
+    private TextView txt(String s,int z,int c,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(z);t.setTextColor(c);t.setGravity(Gravity.CENTER);t.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));return t;}
+    private LinearLayout col(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
+    private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
+    private void base(){root=col();root.setBackgroundColor(BG);ScrollView sc=new ScrollView(this);sc.setFillViewport(true);LinearLayout p=col();p.setPadding(dp(20),dp(18),dp(20),dp(24));sc.addView(p);root.addView(sc,new LinearLayout.LayoutParams(-1,-1));setContentView(root);root.setTag(p);}
+    private LinearLayout page(){return (LinearLayout)root.getTag();}
+    private void add(LinearLayout p,View v,int h){p.addView(v,new LinearLayout.LayoutParams(-1,h<0?h:dp(h)));}
+    private void gap(LinearLayout p,int h){add(p,new View(this),h);}
+    private TextView btn(String s,boolean primary,Runnable run){TextView t=txt(s,15,primary?Color.rgb(22,22,22):Color.WHITE,true);t.setPadding(dp(12),dp(12),dp(12),dp(12));t.setBackground(shape(primary?GOLD:PANEL,primary?0:Color.rgb(70,62,47),16));t.setOnClickListener(v->{v.animate().scaleX(.97f).scaleY(.97f).setDuration(80).withEndAction(()->v.animate().scaleX(1).scaleY(1).setDuration(100).start()).start();run.run();});return t;}
+    private void logo(LinearLayout p,int h){try{InputStream in=getAssets().open("hm-logo.webp");android.graphics.Bitmap bm=android.graphics.BitmapFactory.decodeStream(in);in.close();ImageView iv=new ImageView(this);iv.setImageBitmap(bm);iv.setAdjustViewBounds(true);iv.setScaleType(ImageView.ScaleType.FIT_CENTER);add(p,iv,h);}catch(Exception e){add(p,txt("♛ HM",48,Color.WHITE,true),h);}}
+    private void showSplash(){base();LinearLayout p=page();p.setGravity(Gravity.CENTER);gap(p,60);logo(p,220);gap(p,12);add(p,txt("HALA MANOPLY",25,Color.WHITE,true),44);add(p,txt("A SOCIAL WORLD OF GAMES",10,GOLD,true),28);gap(p,90);add(p,txt("ASHURIAN STUDIO",11,MUTED,true),30);root.startAnimation(new AlphaAnimation(.15f,1f){{setDuration(1100);}});new android.os.Handler().postDelayed(this::showWelcome,1600);}
+    private void showWelcome(){base();LinearLayout p=page();gap(p,14);logo(p,220);gap(p,8);add(p,txt("عالمك... لعبتك... وأصدقاؤك",22,Color.WHITE,true),48);add(p,txt("أربع ألعاب، مجتمع واحد، وتجربة ملكية",13,MUTED,false),32);gap(p,24);
+        LinearLayout hero=col();hero.setPadding(dp(18),dp(16),dp(18),dp(16));hero.setBackground(shape(Color.rgb(25,24,22),GOLD,22));add(hero,txt("مرحباً بك في HALA MANOPLY",18,GOLD,true),42);add(hero,txt("ابدأ رحلتك في عالم المنافسة والتواصل",13,Color.LTGRAY,false),34);add(p,hero,-2);gap(p,24);
+        add(p,btn("تسجيل الدخول",true,this::showLogin),54);gap(p,11);add(p,btn("إنشاء حساب جديد",false,this::showRegister),54);gap(p,11);add(p,btn("الدخول كضيف  •  متابعة بدون حساب",false,()->{guestMode=true;showHome();}),54);gap(p,16);add(p,txt("يمكنك إنشاء حساب لاحقاً لحفظ تقدمك ومزامنة بياناتك",11,MUTED,false),38);gap(p,16);add(p,txt("ASHURIAN STUDIO",10,MUTED,true),24);}
+    private EditText field(String hint,int type){EditText e=new EditText(this);e.setSingleLine(true);e.setTextColor(Color.WHITE);e.setHintTextColor(MUTED);e.setHint(hint);e.setTextSize(14);e.setInputType(type);e.setPadding(dp(16),dp(10),dp(16),dp(10));e.setBackground(shape(PANEL,Color.rgb(57,55,49),14));return e;}
+    private void showLogin(){base();LinearLayout p=page();gap(p,22);logo(p,150);add(p,txt("تسجيل الدخول",24,Color.WHITE,true),50);gap(p,14);add(p,field("البريد الإلكتروني",InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),54);gap(p,10);add(p,field("كلمة المرور",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD),54);gap(p,16);add(p,btn("دخول",true,()->Toast.makeText(this,"ربط تسجيل الدخول الآمن بالخادم ضمن المرحلة التالية",1).show()),54);gap(p,10);add(p,btn("نسيت كلمة المرور؟",false,this::showRecovery),48);gap(p,16);add(p,btn("الدخول كضيف",false,()->{guestMode=true;showHome();}),52);gap(p,10);add(p,btn("رجوع",false,this::showWelcome),48);}
+    private void showRegister(){base();LinearLayout p=page();gap(p,20);logo(p,130);add(p,txt("إنشاء حساب",24,Color.WHITE,true),50);gap(p,14);add(p,field("اسم اللاعب",InputType.TYPE_CLASS_TEXT),54);gap(p,10);add(p,field("البريد الإلكتروني",InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),54);gap(p,10);add(p,field("كلمة المرور",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD),54);gap(p,10);add(p,field("تأكيد كلمة المرور",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD),54);gap(p,16);add(p,btn("إنشاء الحساب",true,()->Toast.makeText(this,"يلزم ربط خدمة الحسابات الخلفية",1).show()),54);gap(p,10);add(p,btn("رجوع",false,this::showWelcome),48);}
+    private void showRecovery(){base();LinearLayout p=page();gap(p,34);add(p,txt("استعادة كلمة المرور",24,Color.WHITE,true),54);gap(p,14);add(p,field("البريد الإلكتروني",InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),54);gap(p,16);add(p,btn("إرسال رابط الاستعادة",true,()->Toast.makeText(this,"تتطلب خدمة البريد الخلفية",1).show()),54);gap(p,12);add(p,btn("رجوع",false,this::showLogin),48);}
+    private LinearLayout game(String icon,String name,String desc,int c){LinearLayout card=col();card.setPadding(dp(14),dp(12),dp(14),dp(12));GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{c,Color.rgb(22,22,22)});g.setCornerRadius(dp(20));g.setStroke(dp(1),Color.rgb(91,75,47));card.setBackground(g);add(card,txt(icon,38,Color.WHITE,true),62);add(card,txt(name,18,Color.WHITE,true),32);add(card,txt(desc,11,Color.rgb(205,190,160),false),25);card.setOnClickListener(v->Toast.makeText(this,name+" — سيتم تفعيل اللعب الفعلي في مرحلة الألعاب",0).show());return card;}
+    private void showHome(){base();LinearLayout p=page();LinearLayout top=row();TextView brand=txt("HALA\nMANOPLY",15,GOLD,true);brand.setGravity(Gravity.CENTER_VERTICAL|Gravity.LEFT);top.addView(brand,new LinearLayout.LayoutParams(0,dp(54),1));TextView who=txt(guestMode?"ضيف • ملف مؤقت":"الملف الشخصي",11,Color.WHITE,true);who.setPadding(dp(12),dp(10),dp(12),dp(10));who.setBackground(shape(PANEL,Color.rgb(80,66,42),14));top.addView(who);add(p,top,58);gap(p,12);
+        LinearLayout bal=row();bal.setPadding(dp(10),dp(8),dp(10),dp(8));bal.setBackground(shape(PANEL,0,16));bal.addView(txt("◆  0 ذهب",13,GOLD,true),new LinearLayout.LayoutParams(0,dp(38),1));bal.addView(txt("✦  0 جواهر",13,Color.WHITE,true),new LinearLayout.LayoutParams(0,dp(38),1));add(p,bal,58);gap(p,18);add(p,txt("اختر لعبتك",22,Color.WHITE,true),42);add(p,txt("أربع تجارب... عالم واحد",12,MUTED,false),28);gap(p,10);
+        LinearLayout a=row();a.addView(game("♟","MANOPOLY","استحوذ على اللوحة",Color.rgb(91,65,28)),new LinearLayout.LayoutParams(0,dp(172),1));a.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));a.addView(game("⚄","DOMINO","خطط لكل حركة",Color.rgb(54,53,49)),new LinearLayout.LayoutParams(0,dp(172),1));add(p,a,172);gap(p,10);
+        LinearLayout b=row();b.addView(game("♞","CHESS","فكر قبل أن تتحرك",Color.rgb(44,51,55)),new LinearLayout.LayoutParams(0,dp(172),1));b.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));b.addView(game("⚂","TABLE / TAWLA","الحظ والاستراتيجية",Color.rgb(87,49,30)),new LinearLayout.LayoutParams(0,dp(172),1));add(p,b,172);gap(p,18);add(p,txt("اكتشف المزيد",18,Color.WHITE,true),38);
+        LinearLayout shortcuts=row();shortcuts.addView(btn("الغرف",false,()->Toast.makeText(this,"الغرف ضمن المرحلة الاجتماعية",0).show()),new LinearLayout.LayoutParams(0,dp(48),1));shortcuts.addView(new View(this),new LinearLayout.LayoutParams(dp(7),1));shortcuts.addView(btn("المهام",false,()->Toast.makeText(this,"المهام ضمن مرحلة المكافآت",0).show()),new LinearLayout.LayoutParams(0,dp(48),1));shortcuts.addView(new View(this),new LinearLayout.LayoutParams(dp(7),1));shortcuts.addView(btn("المتجر",false,()->Toast.makeText(this,"المتجر ضمن مرحلة الاقتصاد",0).show()),new LinearLayout.LayoutParams(0,dp(48),1));add(p,shortcuts,48);gap(p,18);add(p,txt("الرئيسية     الغرف     الأصدقاء     الرسائل     البطولات     حسابي",10,MUTED,true),42);if(guestMode){gap(p,8);add(p,txt("أنت تتصفح كضيف. أنشئ حساباً لحفظ تقدمك وممتلكاتك.",11,GOLD,false),36);}}
 }
