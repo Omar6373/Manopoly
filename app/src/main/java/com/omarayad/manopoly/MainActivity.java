@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
     private TextView txt(String s,int z,int c,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(z);t.setTextColor(c);t.setGravity(Gravity.CENTER);t.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));return t;}
     private LinearLayout col(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
     private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
-    private void base(){root=col();root.setBackgroundColor(BG);ScrollView sc=new ScrollView(this);sc.setFillViewport(true);LinearLayout p=col();p.setPadding(dp(20),dp(18),dp(20),dp(24));sc.addView(p);root.addView(sc,new LinearLayout.LayoutParams(-1,-1));setContentView(root);root.setTag(p);}
+    private void base(){root=col();root.setBackgroundColor(BG);ScrollView sc=new ScrollView(this);sc.setFillViewport(true);LinearLayout p=col();p.setPadding(dp(20),dp(18),dp(20),dp(24));sc.addView(p);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);root.setTag(p);}
     private LinearLayout page(){return (LinearLayout)root.getTag();}
     private void add(LinearLayout p,View v,int h){p.addView(v,new LinearLayout.LayoutParams(-1,h<0?h:dp(h)));}
     private void gap(LinearLayout p,int h){add(p,new View(this),h);}
@@ -65,6 +65,41 @@ public class MainActivity extends Activity {
         r.addView(t,new LinearLayout.LayoutParams(0,dp(36),1));
         if(action!=null)r.addView(smallAction(action,run),new LinearLayout.LayoutParams(-2,dp(32)));
         return r;
+    }
+    private void addBottomNavigation(int selected){
+        LinearLayout nav=row();nav.setGravity(Gravity.CENTER);nav.setPadding(dp(5),dp(7),dp(5),dp(6));
+        nav.setBackground(shape(Color.rgb(13,28,25),Color.rgb(75,103,79),20));
+        String[] labels={"الأصدقاء","المجلس","المعركة","مركز الألعاب","الأحداث"};
+        String[] icons={"♟","☏","⚔","▣","♛"};
+        for(int i=0;i<labels.length;i++){
+            final int idx=i;
+            LinearLayout item=col();item.setGravity(Gravity.CENTER);item.setPadding(dp(2),dp(2),dp(2),dp(1));
+            TextView glyph=txt(icons[i],23,i==selected?Color.rgb(255,218,137):Color.WHITE,true);
+            glyph.setBackground(shape(i==selected?Color.rgb(74,83,52):Color.rgb(25,48,42),i==selected?GOLD:Color.rgb(61,91,75),30));
+            item.addView(glyph,new LinearLayout.LayoutParams(dp(43),dp(39)));
+            TextView label=txt(labels[i],9,i==selected?GOLD:Color.rgb(205,215,205),true);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(19));lp.topMargin=dp(2);item.addView(label,lp);
+            if(i==0||i==4){TextView dot=txt(i==0?"4":"1",8,Color.WHITE,true);dot.setBackground(shape(Color.rgb(188,52,44),0,20));dot.setGravity(Gravity.CENTER);dot.setTextSize(8);dot.setTranslationX(dp(15));dot.setTranslationY(dp(-61));item.addView(dot,new LinearLayout.LayoutParams(dp(15),dp(15)));}
+            item.setOnClickListener(v->{v.animate().scaleX(.88f).scaleY(.88f).setDuration(90).withEndAction(()->v.animate().scaleX(1.08f).scaleY(1.08f).setDuration(130).withEndAction(()->v.animate().scaleX(1f).scaleY(1f).setDuration(100).start()).start()).start();openNavigation(idx);});
+            nav.addView(item,new LinearLayout.LayoutParams(0,dp(66),1));
+        }
+        root.addView(nav,new LinearLayout.LayoutParams(-1,dp(76)));
+        root.setPadding(dp(10),0,dp(10),dp(7));
+    }
+    private void openNavigation(int index){
+        if(index==3){showHome();return;}
+        String[] titles={"الأصدقاء","المجلس","المعركة","مركز الألعاب","الأحداث"};
+        String[] descriptions={"قائمة الأصدقاء، طلبات الصداقة وحالة الاتصال","المجلس الاجتماعي والغرف الصوتية والمحادثات","التحديات والمنافسات بين اللاعبين","اختر مانوبولي أو الدومينو أو الشطرنج أو الطاولة","الهدايا والفعاليات والمكافآت اليومية"};
+        base();LinearLayout p=page();gap(p,24);
+        add(p,txt("HALA MANOPLY",13,GOLD,true),28);gap(p,20);
+        add(p,txt(titles[index],27,Color.WHITE,true),52);
+        add(p,txt(descriptions[index],13,MUTED,false),42);gap(p,20);
+        LinearLayout panel=col();panel.setPadding(dp(18),dp(18),dp(18),dp(18));panel.setBackground(shape(Color.rgb(20,30,27),Color.rgb(80,99,69),20));
+        add(panel,txt(index==0?"أصدقاؤك في مكان واحد":index==1?"المجلس الاجتماعي":index==2?"ساحة المنافسة":"آخر الأخبار والهدايا",18,GOLD,true),42);
+        add(panel,txt("هذه الواجهة أصبحت مرتبطة بخيارها من الشريط السفلي. سيتم استكمال محتواها التفاعلي وربط الخدمات في المرحلة التالية.",12,Color.LTGRAY,false),72);
+        add(p,panel,-2);gap(p,18);add(p,btn("العودة إلى مركز الألعاب",true,this::showHome),52);
+        addBottomNavigation(index);
+        root.startAnimation(new AlphaAnimation(.65f,1f){{setDuration(260);}});
     }
     private void showHome(){
         base();LinearLayout p=page();p.setPadding(dp(16),dp(10),dp(16),dp(18));
@@ -114,11 +149,7 @@ public class MainActivity extends Activity {
         add(vip,txt("VIP CLUB",8,GOLD,true),19);add(vip,txt("نادي VIP",14,Color.WHITE,true),29);add(vip,txt("امتيازات ومزايا حصرية",9,MUTED,false),24);
         rewards.addView(daily,new LinearLayout.LayoutParams(0,dp(94),1));rewards.addView(new View(this),new LinearLayout.LayoutParams(dp(9),1));rewards.addView(vip,new LinearLayout.LayoutParams(0,dp(94),1));add(p,rewards,94);
         gap(p,18);
-        // Bottom navigation with touch feedback
-        LinearLayout nav=row();nav.setPadding(dp(5),dp(7),dp(5),dp(7));nav.setBackground(shape(Color.rgb(19,20,20),Color.rgb(62,55,43),18));
-        String[] labels={"الرئيسية","الغرف","الأصدقاء","الرسائل","حسابي"};
-        for(int i=0;i<labels.length;i++){final int idx=i;TextView item=txt(labels[i],9,i==0?GOLD:MUTED,true);item.setOnClickListener(v->{if(idx!=0)Toast.makeText(this,labels[idx]+" — سيتم تفعيلها ضمن المرحلة الاجتماعية",0).show();});nav.addView(item,new LinearLayout.LayoutParams(0,dp(42),1));}
-        add(p,nav,56);
+        addBottomNavigation(3);
         if(guestMode){gap(p,7);add(p,txt("وضع الضيف • أنشئ حساباً لحفظ تقدمك",10,GOLD,false),25);}
         root.startAnimation(new AlphaAnimation(.75f,1f){{setDuration(420);}});
     }
