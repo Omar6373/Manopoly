@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
     private void addBottomNavigation(int selected){
         LinearLayout nav=row();
         nav.setGravity(Gravity.CENTER);
-        nav.setPadding(dp(8),dp(8),dp(8),dp(7));
+        nav.setPadding(dp(8),dp(12),dp(8),dp(9));
         GradientDrawable navBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
             new int[]{Color.rgb(31,32,34),Color.rgb(9,10,12)});
         navBg.setCornerRadius(dp(25));
@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
             });
             nav.addView(item,new LinearLayout.LayoutParams(0,dp(75),1));
         }
-        root.addView(nav,new LinearLayout.LayoutParams(-1,dp(87)));
+        root.addView(nav,new LinearLayout.LayoutParams(-1,dp(97)));
         root.setPadding(dp(9),0,dp(9),dp(7));
     }
 
