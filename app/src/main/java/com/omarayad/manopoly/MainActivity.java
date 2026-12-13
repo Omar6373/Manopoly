@@ -5,6 +5,7 @@ import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Canvas;
@@ -93,8 +94,8 @@ public class MainActivity extends Activity {
         nav.setBackground(navBg);
         nav.setElevation(dp(10));
 
-        // Five destinations follow the approved HALA MANOPLY navigation.
-        String[] labels={"حسابي","الرسائل","الغرف","الألعاب","الرئيسية"};
+        // Four destinations: the home tab is the games hub.
+        String[] labels={"حسابي","الرسائل","الغرف","الرئيسية"};
         for(int i=0;i<labels.length;i++){
             final int idx=i;
             boolean active=i==selected;
@@ -118,11 +119,17 @@ public class MainActivity extends Activity {
             iconFrame.addView(icon,iconLp);
             LinearLayout.LayoutParams frameLp=new LinearLayout.LayoutParams(dp(active?48:42),dp(active?48:42));
             item.addView(iconFrame,frameLp);
+            if(active){
+                iconFrame.setScaleX(.72f);iconFrame.setScaleY(.72f);iconFrame.setRotation(-12f);iconFrame.setAlpha(.55f);
+                iconFrame.animate().scaleX(1f).scaleY(1f).rotation(0f).alpha(1f)
+                    .setStartDelay(35).setDuration(430).setInterpolator(new OvershootInterpolator(1.45f)).start();
+            }
 
             TextView label=txt(labels[i],10,active?Color.rgb(238,197,119):Color.rgb(166,160,148),active);
             LinearLayout.LayoutParams labelLp=new LinearLayout.LayoutParams(-1,dp(20));
             labelLp.topMargin=dp(4);
             item.addView(label,labelLp);
+            if(active){label.setAlpha(0f);label.setTranslationY(dp(5));label.animate().alpha(1f).translationY(0).setStartDelay(90).setDuration(260).start();}
             if(active){
                 View indicator=new View(this);
                 indicator.setBackground(shape(Color.rgb(226,184,101),0,8));
@@ -196,21 +203,6 @@ public class MainActivity extends Activity {
                     p.cubicTo(20.5f,15.7f,22,17.1f,22,20);
                     canvas.drawPath(p,paint);
                     break;
-                case 3: // Games — matching repository gamepad SVG
-                    p.moveTo(6,8);p.lineTo(18,8);
-                    p.cubicTo(20.8f,8,22.5f,10.8f,21.8f,13.5f);
-                    p.lineTo(20.8f,17);
-                    p.cubicTo(20.3f,19.1f,17.7f,19.7f,16.2f,18.1f);
-                    p.lineTo(14,15);p.lineTo(10,15);p.lineTo(7.8f,18.1f);
-                    p.cubicTo(6.3f,19.7f,3.7f,19.1f,3.2f,17);
-                    p.lineTo(2.2f,13.5f);
-                    p.cubicTo(1.5f,10.8f,3.2f,8,6,8);
-                    p.close();canvas.drawPath(p,paint);
-                    canvas.drawLine(7,10,7,14,paint);
-                    canvas.drawLine(5,12,9,12,paint);
-                    canvas.drawCircle(16.5f,11.5f,.65f,paint);
-                    canvas.drawCircle(18.5f,13.5f,.65f,paint);
-                    break;
                 default: // Home — matching repository home SVG
                     p.moveTo(3,10);p.lineTo(12,3);p.lineTo(21,10);
                     p.lineTo(21,20);p.lineTo(3,20);p.close();
@@ -223,8 +215,7 @@ public class MainActivity extends Activity {
         }
     }
     private void openNavigation(int index){
-        if(index==3){showGames();return;}
-        if(index==4){showHome();return;}
+        if(index==3){showHome();return;}
         String[] titles={"حسابي","الرسائل","الغرف"};
         String[] descriptions={"ملفك الشخصي وإعدادات الحساب","المحادثات الخاصة ورسائل الأصدقاء","الغرف العامة والخاصة والغرف المقترحة"};
         base();LinearLayout p=page();gap(p,24);
@@ -236,6 +227,7 @@ public class MainActivity extends Activity {
         add(panel,txt("هذه الواجهة مرتبطة الآن بخيارها الصحيح من الشريط السفلي.",12,Color.LTGRAY,false),72);
         add(p,panel,-2);gap(p,18);add(p,btn("العودة إلى مركز الألعاب",true,this::showHome),52);
         addBottomNavigation(index);
+        animateScreenIn();
     }
     private void showGames(){
         base();LinearLayout p=page();p.setPadding(dp(12),dp(12),dp(12),dp(14));
@@ -254,6 +246,7 @@ public class MainActivity extends Activity {
         add(p,r2,184);gap(p,12);
         add(p,txt("أربع ألعاب — منصة واحدة",11,MUTED,false),24);
         addBottomNavigation(3);
+        animateScreenIn();
     }
     private android.graphics.Bitmap assetBitmap(String file){
         try{InputStream in=getAssets().open(file);android.graphics.Bitmap bm=android.graphics.BitmapFactory.decodeStream(in);in.close();return bm;}catch(Exception e){return null;}
@@ -308,9 +301,17 @@ public class MainActivity extends Activity {
         r2.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
         r2.addView(lobbyTile("file_00000000458481f4877c015f9ddf8e9e.png","CHESS","الشطرنج",Color.rgb(139,82,177),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         add(p,r2,184);reveal(r2,220);gap(p,14);
-        addBottomNavigation(4);
+        addBottomNavigation(3);
         if(guestMode){gap(p,5);add(p,txt("وضع الضيف • أنشئ حساباً لحفظ تقدمك",9,GOLD,false),20);}
-        
+        animateScreenIn();
+    }
+
+    private void animateScreenIn(){
+        if(root==null)return;
+        root.setAlpha(.82f);
+        root.setTranslationY(dp(12));
+        root.animate().alpha(1f).translationY(0).setDuration(300)
+            .setInterpolator(new OvershootInterpolator(.65f)).start();
     }
 
 }
