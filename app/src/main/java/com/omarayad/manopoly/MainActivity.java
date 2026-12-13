@@ -80,35 +80,144 @@ public class MainActivity extends Activity {
         return r;
     }
     private void addBottomNavigation(int selected){
-        LinearLayout nav=row();nav.setGravity(Gravity.CENTER);nav.setPadding(dp(7),dp(7),dp(7),dp(5));
+        LinearLayout nav=row();
+        nav.setGravity(Gravity.CENTER);
+        nav.setPadding(dp(8),dp(8),dp(8),dp(7));
         GradientDrawable navBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.rgb(25,24,21),Color.rgb(8,9,10)});
-        navBg.setCornerRadius(dp(24));navBg.setStroke(dp(1),Color.rgb(112,86,43));nav.setBackground(navBg);
-        // Left-to-right order mirrors the approved Arabic RTL mockup.
+            new int[]{Color.rgb(28,26,22),Color.rgb(9,10,11)});
+        navBg.setCornerRadius(dp(25));
+        navBg.setStroke(dp(1),Color.rgb(111,83,43));
+        nav.setBackground(navBg);
+        nav.setElevation(dp(10));
+
+        // Five destinations follow the approved HALA MANOPLY navigation.
         String[] labels={"حسابي","الرسائل","الغرف","الألعاب","الرئيسية"};
-        String[] icons={"♙","▤","♧","♜","⌂"};
         for(int i=0;i<labels.length;i++){
-            final int idx=i; boolean active=i==selected;
-            LinearLayout item=col();item.setGravity(Gravity.CENTER);item.setPadding(dp(1),dp(1),dp(1),dp(1));
-            TextView glyph=txt(icons[i],active?29:23,active?Color.rgb(255,232,184):Color.rgb(196,177,139),true);
-            GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                active?new int[]{Color.rgb(112,83,39),Color.rgb(43,34,22)}:new int[]{Color.rgb(39,39,37),Color.rgb(17,18,18)});
-            iconBg.setShape(GradientDrawable.OVAL);iconBg.setStroke(dp(active?2:1),active?Color.rgb(255,220,151):Color.rgb(75,66,49));
-            glyph.setBackground(iconBg);
-            if(active){glyph.setElevation(dp(13));glyph.setTranslationY(-dp(11));glyph.setShadowLayer(dp(12),0,dp(2),Color.rgb(183,135,57));}
-            item.addView(glyph,new LinearLayout.LayoutParams(dp(active?58:46),dp(active?58:46)));
-            TextView label=txt(labels[i],10,active?GOLD:Color.rgb(183,179,169),active);
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(20));lp.topMargin=dp(3);item.addView(label,lp);
-            if(active){TextView line=txt(" ",1,GOLD,true);line.setBackground(shape(GOLD,0,8));LinearLayout.LayoutParams ilp=new LinearLayout.LayoutParams(dp(24),dp(3));ilp.topMargin=dp(1);item.addView(line,ilp);}
+            final int idx=i;
+            boolean active=i==selected;
+            LinearLayout item=col();
+            item.setGravity(Gravity.CENTER);
+            item.setPadding(dp(1),dp(2),dp(1),dp(1));
+
+            FrameLayout iconFrame=new FrameLayout(this);
+            iconFrame.setClipChildren(false);
+            iconFrame.setClipToPadding(false);
+            if(active){
+                GradientDrawable activeBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    new int[]{Color.rgb(112,82,38),Color.rgb(42,32,20)});
+                activeBg.setShape(GradientDrawable.OVAL);
+                activeBg.setStroke(dp(1.5f),Color.rgb(246,207,133));
+                iconFrame.setBackground(activeBg);
+                iconFrame.setElevation(dp(8));
+            }
+            NavIconView icon=new NavIconView(i,active);
+            FrameLayout.LayoutParams iconLp=new FrameLayout.LayoutParams(dp(25),dp(25),Gravity.CENTER);
+            iconFrame.addView(icon,iconLp);
+            LinearLayout.LayoutParams frameLp=new LinearLayout.LayoutParams(dp(active?48:42),dp(active?48:42));
+            item.addView(iconFrame,frameLp);
+
+            TextView label=txt(labels[i],10,active?Color.rgb(238,197,119):Color.rgb(166,160,148),active);
+            LinearLayout.LayoutParams labelLp=new LinearLayout.LayoutParams(-1,dp(20));
+            labelLp.topMargin=dp(4);
+            item.addView(label,labelLp);
+            if(active){
+                View indicator=new View(this);
+                indicator.setBackground(shape(Color.rgb(226,184,101),0,8));
+                LinearLayout.LayoutParams indicatorLp=new LinearLayout.LayoutParams(dp(20),dp(2));
+                indicatorLp.topMargin=dp(1);
+                item.addView(indicator,indicatorLp);
+            }
             item.setOnClickListener(v->{
-                v.animate().translationY(-dp(5)).scaleX(.94f).scaleY(.94f).setDuration(110)
-                    .withEndAction(()->v.animate().translationY(0).scaleX(1f).scaleY(1f).setDuration(180).start()).start();
+                v.animate().scaleX(.94f).scaleY(.94f).setDuration(90)
+                    .withEndAction(()->v.animate().scaleX(1f).scaleY(1f).setDuration(160).start()).start();
                 openNavigation(idx);
             });
-            nav.addView(item,new LinearLayout.LayoutParams(0,dp(78),1));
+            nav.addView(item,new LinearLayout.LayoutParams(0,dp(75),1));
         }
-        root.addView(nav,new LinearLayout.LayoutParams(-1,dp(88)));
+        root.addView(nav,new LinearLayout.LayoutParams(-1,dp(87)));
         root.setPadding(dp(9),0,dp(9),dp(7));
+    }
+
+    // Clean vector line icons based on the SVG icon set added to the repository.
+    private class NavIconView extends View {
+        private final int kind;
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int color;
+        NavIconView(int kind,boolean active){
+            super(MainActivity.this);
+            this.kind=kind;
+            color=active?Color.rgb(255,231,184):Color.rgb(194,177,145);
+            paint.setColor(color);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(1.8f);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+        }
+        @Override protected void onDraw(Canvas canvas){
+            super.onDraw(canvas);
+            float unit=Math.min(getWidth(),getHeight())/24f;
+            canvas.save();
+            canvas.translate((getWidth()-24*unit)/2f,(getHeight()-24*unit)/2f);
+            canvas.scale(unit,unit);
+            paint.setColor(color);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(1.8f);
+
+            Path p=new Path();
+            switch(kind){
+                case 0: // Profile
+                    canvas.drawCircle(12,7.2f,3.6f,paint);
+                    p.moveTo(4,20);
+                    p.cubicTo(4,16.1f,7.2f,14,12,14);
+                    p.cubicTo(16.8f,14,20,16.1f,20,20);
+                    canvas.drawPath(p,paint);
+                    break;
+                case 1: // Messages — matching repository chat SVG
+                    p.moveTo(4,5);p.lineTo(20,5);p.lineTo(20,17);
+                    p.lineTo(8,17);p.lineTo(4,20);p.close();
+                    canvas.drawPath(p,paint);
+                    canvas.drawLine(8,9,16,9,paint);
+                    canvas.drawLine(8,13,13,13,paint);
+                    break;
+                case 2: // Rooms / community — matching repository people SVG
+                    p.moveTo(16,20);p.lineTo(16,18.5f);
+                    p.cubicTo(16,16,14.2f,14.5f,12,14.5f);
+                    p.lineTo(6,14.5f);
+                    p.cubicTo(3.8f,14.5f,2,16,2,18.5f);
+                    p.lineTo(2,20);
+                    canvas.drawPath(p,paint);
+                    canvas.drawCircle(9,7.5f,4,paint);
+                    p.reset();p.moveTo(17,5);
+                    p.cubicTo(20,5.3f,21.2f,8.8f,19.1f,11.1f);
+                    p.moveTo(18.2f,15.2f);
+                    p.cubicTo(20.5f,15.7f,22,17.1f,22,20);
+                    canvas.drawPath(p,paint);
+                    break;
+                case 3: // Games — matching repository gamepad SVG
+                    p.moveTo(6,8);p.lineTo(18,8);
+                    p.cubicTo(20.8f,8,22.5f,10.8f,21.8f,13.5f);
+                    p.lineTo(20.8f,17);
+                    p.cubicTo(20.3f,19.1f,17.7f,19.7f,16.2f,18.1f);
+                    p.lineTo(14,15);p.lineTo(10,15);p.lineTo(7.8f,18.1f);
+                    p.cubicTo(6.3f,19.7f,3.7f,19.1f,3.2f,17);
+                    p.lineTo(2.2f,13.5f);
+                    p.cubicTo(1.5f,10.8f,3.2f,8,6,8);
+                    p.close();canvas.drawPath(p,paint);
+                    canvas.drawLine(7,10,7,14,paint);
+                    canvas.drawLine(5,12,9,12,paint);
+                    canvas.drawCircle(16.5f,11.5f,.65f,paint);
+                    canvas.drawCircle(18.5f,13.5f,.65f,paint);
+                    break;
+                default: // Home — matching repository home SVG
+                    p.moveTo(3,10);p.lineTo(12,3);p.lineTo(21,10);
+                    p.lineTo(21,20);p.lineTo(3,20);p.close();
+                    canvas.drawPath(p,paint);
+                    p.reset();p.moveTo(9,20);p.lineTo(9,14);p.lineTo(15,14);p.lineTo(15,20);
+                    canvas.drawPath(p,paint);
+                    break;
+            }
+            canvas.restore();
+        }
     }
     private void openNavigation(int index){
         if(index>=3){showHome();return;}
