@@ -67,24 +67,41 @@ public class MainActivity extends Activity {
         return r;
     }
     private void addBottomNavigation(int selected){
-        LinearLayout nav=row();nav.setGravity(Gravity.CENTER);nav.setPadding(dp(5),dp(7),dp(5),dp(6));
-        nav.setBackground(shape(Color.rgb(13,28,25),Color.rgb(75,103,79),20));
+        LinearLayout nav=row();nav.setGravity(Gravity.CENTER);nav.setPadding(dp(7),dp(7),dp(7),dp(5));
+        GradientDrawable navBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.rgb(25,24,21),Color.rgb(8,9,10)});
+        navBg.setCornerRadius(dp(20));navBg.setStroke(dp(1),Color.rgb(112,86,43));nav.setBackground(navBg);
         String[] labels={"الأصدقاء","المجلس","المعركة","مركز الألعاب","الأحداث"};
-        String[] icons={"♟","☏","⚔","▣","♛"};
+        String[] icons={"♟","♜","⚔","♛","✦"};
         for(int i=0;i<labels.length;i++){
-            final int idx=i;
-            LinearLayout item=col();item.setGravity(Gravity.CENTER);item.setPadding(dp(2),dp(2),dp(2),dp(1));
-            TextView glyph=txt(icons[i],23,i==selected?Color.rgb(255,218,137):Color.WHITE,true);
-            glyph.setBackground(shape(i==selected?Color.rgb(74,83,52):Color.rgb(25,48,42),i==selected?GOLD:Color.rgb(61,91,75),30));
-            item.addView(glyph,new LinearLayout.LayoutParams(dp(43),dp(39)));
-            TextView label=txt(labels[i],9,i==selected?GOLD:Color.rgb(205,215,205),true);
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(19));lp.topMargin=dp(2);item.addView(label,lp);
-            if(i==0||i==4){TextView dot=txt(i==0?"4":"1",8,Color.WHITE,true);dot.setBackground(shape(Color.rgb(188,52,44),0,20));dot.setGravity(Gravity.CENTER);dot.setTextSize(8);dot.setTranslationX(dp(15));dot.setTranslationY(dp(-61));item.addView(dot,new LinearLayout.LayoutParams(dp(15),dp(15)));}
-            item.setOnClickListener(v->{v.animate().scaleX(.88f).scaleY(.88f).setDuration(90).withEndAction(()->v.animate().scaleX(1.08f).scaleY(1.08f).setDuration(130).withEndAction(()->v.animate().scaleX(1f).scaleY(1f).setDuration(100).start()).start()).start();openNavigation(idx);});
-            nav.addView(item,new LinearLayout.LayoutParams(0,dp(66),1));
+            final int idx=i; boolean active=i==selected;
+            LinearLayout item=col();item.setGravity(Gravity.CENTER);item.setPadding(dp(1),dp(1),dp(1),dp(1));
+            TextView glyph=txt(icons[i],22,active?Color.rgb(255,220,151):Color.rgb(224,218,205),true);
+            GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                active?new int[]{Color.rgb(105,78,34),Color.rgb(42,34,22)}:new int[]{Color.rgb(39,39,37),Color.rgb(17,18,18)});
+            iconBg.setShape(GradientDrawable.OVAL);iconBg.setStroke(dp(active?2:1),active?GOLD:Color.rgb(75,66,49));
+            glyph.setBackground(iconBg);
+            if(active){glyph.setElevation(dp(8));glyph.setShadowLayer(dp(8),0,0,Color.rgb(183,135,57));}
+            item.addView(glyph,new LinearLayout.LayoutParams(dp(43),dp(43)));
+            TextView label=txt(labels[i],9,active?GOLD:Color.rgb(183,179,169),true);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(19));lp.topMargin=dp(3);item.addView(label,lp);
+            if(i==0||i==4){
+                TextView dot=txt(i==0?"4":"1",8,Color.WHITE,true);
+                dot.setBackground(shape(Color.rgb(174,48,39),0,20));dot.setTextSize(8);
+                LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(15),dp(15));
+                bp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;bp.leftMargin=dp(13);bp.topMargin=dp(-64);
+                item.addView(dot,bp);
+            }
+            item.setOnClickListener(v->{
+                v.animate().scaleX(.88f).scaleY(.88f).setDuration(90)
+                 .withEndAction(()->v.animate().scaleX(1.10f).scaleY(1.10f).setDuration(130)
+                 .withEndAction(()->v.animate().scaleX(1f).scaleY(1f).setDuration(100).start()).start()).start();
+                openNavigation(idx);
+            });
+            nav.addView(item,new LinearLayout.LayoutParams(0,dp(70),1));
         }
-        root.addView(nav,new LinearLayout.LayoutParams(-1,dp(76)));
-        root.setPadding(dp(10),0,dp(10),dp(7));
+        root.addView(nav,new LinearLayout.LayoutParams(-1,dp(80)));
+        root.setPadding(dp(9),0,dp(9),dp(7));
     }
     private void openNavigation(int index){
         if(index==3){showHome();return;}
@@ -94,7 +111,7 @@ public class MainActivity extends Activity {
         add(p,txt("HALA MANOPLY",13,GOLD,true),28);gap(p,20);
         add(p,txt(titles[index],27,Color.WHITE,true),52);
         add(p,txt(descriptions[index],13,MUTED,false),42);gap(p,20);
-        LinearLayout panel=col();panel.setPadding(dp(18),dp(18),dp(18),dp(18));panel.setBackground(shape(Color.rgb(20,30,27),Color.rgb(80,99,69),20));
+        LinearLayout panel=col();panel.setPadding(dp(18),dp(18),dp(18),dp(18));panel.setBackground(shape(Color.rgb(28,25,20),Color.rgb(111,83,43),20));
         add(panel,txt(index==0?"أصدقاؤك في مكان واحد":index==1?"المجلس الاجتماعي":index==2?"ساحة المنافسة":"آخر الأخبار والهدايا",18,GOLD,true),42);
         add(panel,txt("هذه الواجهة أصبحت مرتبطة بخيارها من الشريط السفلي. سيتم استكمال محتواها التفاعلي وربط الخدمات في المرحلة التالية.",12,Color.LTGRAY,false),72);
         add(p,panel,-2);gap(p,18);add(p,btn("العودة إلى مركز الألعاب",true,this::showHome),52);
@@ -125,7 +142,7 @@ public class MainActivity extends Activity {
         // Featured campaign banner inspired by the reference layout
         LinearLayout banner=col();banner.setPadding(dp(18),dp(16),dp(18),dp(15));
         GradientDrawable bannerBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{Color.rgb(57,45,26),Color.rgb(25,27,25),Color.rgb(12,15,15)});
+            new int[]{Color.rgb(67,49,25),Color.rgb(26,24,20),Color.rgb(12,13,14)});
         bannerBg.setCornerRadius(dp(22));bannerBg.setStroke(dp(1),Color.rgb(143,111,55));banner.setBackground(bannerBg);
         LinearLayout bannerTop=row();TextView tag=txt("SEASON 01  •  THE ROYAL TABLE",9,GOLD,true);tag.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);bannerTop.addView(tag,new LinearLayout.LayoutParams(0,dp(22),1));bannerTop.addView(txt("HM",12,Color.WHITE,true));add(banner,bannerTop,24);
         add(banner,txt("ابدأ جولتك وارفع مستوى لعبك",20,Color.WHITE,true),38);
@@ -143,9 +160,9 @@ public class MainActivity extends Activity {
         gap(p,20);
         add(p,sectionTitle("المكافآت والفعاليات","المزيد",()->Toast.makeText(this,"سيتم فتح مركز المكافآت ضمن المرحلة التالية",0).show()),38);
         LinearLayout rewards=row();
-        LinearLayout daily=col();daily.setPadding(dp(13),dp(12),dp(13),dp(12));daily.setBackground(shape(Color.rgb(24,27,25),Color.rgb(81,72,48),17));
+        LinearLayout daily=col();daily.setPadding(dp(13),dp(12),dp(13),dp(12));daily.setBackground(shape(Color.rgb(27,26,22),Color.rgb(104,82,46),17));
         add(daily,txt("DAILY REWARD",8,GOLD,true),19);add(daily,txt("المكافأة اليومية",14,Color.WHITE,true),29);add(daily,txt("سجّل دخولك واحصل على جائزتك",9,MUTED,false),24);
-        LinearLayout vip=col();vip.setPadding(dp(13),dp(12),dp(13),dp(12));vip.setBackground(shape(Color.rgb(31,27,22),Color.rgb(111,82,42),17));
+        LinearLayout vip=col();vip.setPadding(dp(13),dp(12),dp(13),dp(12));vip.setBackground(shape(Color.rgb(34,29,21),Color.rgb(130,95,48),17));
         add(vip,txt("VIP CLUB",8,GOLD,true),19);add(vip,txt("نادي VIP",14,Color.WHITE,true),29);add(vip,txt("امتيازات ومزايا حصرية",9,MUTED,false),24);
         rewards.addView(daily,new LinearLayout.LayoutParams(0,dp(94),1));rewards.addView(new View(this),new LinearLayout.LayoutParams(dp(9),1));rewards.addView(vip,new LinearLayout.LayoutParams(0,dp(94),1));add(p,rewards,94);
         gap(p,18);
