@@ -1,6 +1,10 @@
 package com.omarayad.manopoly;
 
 import android.app.Activity;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.ValueAnimator;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -15,6 +19,14 @@ import java.io.InputStream;
 public class MainActivity extends Activity {
     private final int BG=Color.rgb(8,9,11), PANEL=Color.rgb(20,21,24), GOLD=Color.rgb(220,181,94), MUTED=Color.rgb(157,157,160);
     private LinearLayout root; private boolean guestMode=false;
+    private void breathe(View v,long delay){
+        ObjectAnimator a=ObjectAnimator.ofPropertyValuesHolder(v,
+            PropertyValuesHolder.ofFloat(View.SCALE_X,1f,1.018f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y,1f,1.018f),
+            PropertyValuesHolder.ofFloat(View.ALPHA,.94f,1f));
+        a.setDuration(2400);a.setStartDelay(delay);a.setRepeatCount(ValueAnimator.INFINITE);a.setRepeatMode(ValueAnimator.REVERSE);a.setInterpolator(new AccelerateDecelerateInterpolator());a.start();
+    }
+    private void reveal(View v,long delay){v.setAlpha(0f);v.setTranslationY(dp(14));v.animate().alpha(1f).translationY(0).setStartDelay(delay).setDuration(420).setInterpolator(new AccelerateDecelerateInterpolator()).start();}
     @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);showSplash();}
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     private GradientDrawable shape(int c,int stroke,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));if(stroke!=0)d.setStroke(dp(1),stroke);return d;}
@@ -40,9 +52,9 @@ public class MainActivity extends Activity {
         card.setPadding(dp(16),dp(12),dp(16),dp(12));
         GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
             new int[]{topColor,Color.rgb(18,18,19),Color.rgb(12,12,13)});
-        bg.setCornerRadius(dp(featured?24:20));bg.setStroke(dp(1),Color.rgb(105,83,48));card.setBackground(bg);
+        bg.setCornerRadius(dp(featured?24:20));bg.setStroke(dp(1),Color.rgb(170,132,67));card.setBackground(bg);card.setElevation(dp(9));
         TextView emblem=txt(mark,featured?35:26,GOLD,true);
-        emblem.setBackground(shape(Color.rgb(31,29,25),Color.rgb(112,91,55),featured?24:18));
+        emblem.setBackground(shape(Color.rgb(31,29,25),Color.rgb(172,135,72),featured?24:18));emblem.setElevation(dp(5));
         LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(dp(featured?88:66),dp(featured?88:66));
         ep.setMargins(0,0,dp(14),0);card.addView(emblem,ep);
         LinearLayout info=col();info.setGravity(Gravity.CENTER_VERTICAL);
@@ -52,7 +64,7 @@ public class MainActivity extends Activity {
         TextView desc=txt(subtitle,11,Color.rgb(177,174,166),false);desc.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);add(info,desc,24);
         card.addView(info,new LinearLayout.LayoutParams(0,-2,1));
         TextView arrow=txt("‹",30,GOLD,true);card.addView(arrow,new LinearLayout.LayoutParams(dp(24),dp(40)));
-        card.setOnClickListener(v->{v.animate().alpha(.82f).setDuration(90).withEndAction(()->v.animate().alpha(1f).setDuration(130).start()).start();Toast.makeText(this,name+" — سيتم تفعيل اللعب الفعلي ضمن مرحلة الألعاب",0).show();});
+        reveal(card,0);\n        card.setOnClickListener(v->{v.animate().alpha(.82f).setDuration(90).withEndAction(()->v.animate().alpha(1f).setDuration(130).start()).start();Toast.makeText(this,name+" — سيتم تفعيل اللعب الفعلي ضمن مرحلة الألعاب",0).show();});
         return card;
     }
     private TextView smallAction(String label,Runnable action){
@@ -122,14 +134,14 @@ public class MainActivity extends Activity {
         LinearLayout tile=col();tile.setGravity(Gravity.CENTER);tile.setPadding(dp(9),dp(12),dp(9),dp(10));
         GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
             new int[]{c1,c2,Color.rgb(13,14,14)});
-        bg.setCornerRadius(dp(18));bg.setStroke(dp(1),Color.rgb(130,101,52));tile.setBackground(bg);
+        bg.setCornerRadius(dp(18));bg.setStroke(dp(1),Color.rgb(166,128,67));tile.setBackground(bg);tile.setElevation(dp(8));
         TextView icon=txt(symbol,31,Color.rgb(255,218,151),true);
         GradientDrawable ib=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
             new int[]{Color.rgb(70,56,32),Color.rgb(27,26,22)});
         ib.setShape(GradientDrawable.OVAL);ib.setStroke(dp(1),Color.rgb(165,126,61));
-        icon.setBackground(ib);tile.addView(icon,new LinearLayout.LayoutParams(dp(62),dp(62)));
+        icon.setBackground(ib);icon.setElevation(dp(7));tile.addView(icon,new LinearLayout.LayoutParams(dp(62),dp(62)));breathe(icon,180);
         gap(tile,7);add(tile,txt(title,15,Color.WHITE,true),26);add(tile,txt(sub,9,Color.rgb(211,199,175),false),20);
-        tile.setOnClickListener(v->{v.animate().scaleX(.95f).scaleY(.95f).setDuration(90).withEndAction(()->v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()).start();action.run();});
+        reveal(tile,80);tile.setOnClickListener(v->{v.animate().scaleX(.95f).scaleY(.95f).setDuration(90).withEndAction(()->v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()).start();action.run();});
         return tile;
     }
     private void showHome(){
@@ -149,22 +161,22 @@ public class MainActivity extends Activity {
         LinearLayout hero=col();hero.setGravity(Gravity.CENTER);hero.setPadding(dp(12),dp(12),dp(12),dp(12));
         GradientDrawable hb=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
             new int[]{Color.rgb(52,40,23),Color.rgb(20,20,18),Color.rgb(9,11,12)});
-        hb.setCornerRadius(dp(23));hb.setStroke(dp(1),Color.rgb(134,101,48));hero.setBackground(hb);
+        hb.setCornerRadius(dp(23));hb.setStroke(dp(1),Color.rgb(177,137,70));hero.setBackground(hb);hero.setElevation(dp(12));
         logo(hero,112);add(hero,txt("HALA MANOPLY",20,Color.WHITE,true),32);
         add(hero,txt("ASHURIAN STUDIO  •  SOCIAL GAMES",8,GOLD,true),20);
-        add(p,hero,180);gap(p,14);
+        add(p,hero,180);breathe(hero,250);gap(p,14);
         add(p,txt("اختر لعبتك",18,Color.WHITE,true),30);
         add(p,txt("أربع تجارب — عالم واحد",10,MUTED,false),20);gap(p,8);
         LinearLayout r1=row();
         r1.addView(lobbyTile("♛","MANOPOLY","امتلك ونافس",Color.rgb(86,59,25),Color.rgb(43,32,20),()->Toast.makeText(this,"مانوبولي — مرحلة تفعيل اللعب",0).show()),new LinearLayout.LayoutParams(0,dp(135),1));
         r1.addView(new View(this),new LinearLayout.LayoutParams(dp(9),1));
         r1.addView(lobbyTile("⚄","DOMINO","خطط واربح",Color.rgb(64,57,42),Color.rgb(29,28,24),()->Toast.makeText(this,"الدومينو — مرحلة تفعيل اللعب",0).show()),new LinearLayout.LayoutParams(0,dp(135),1));
-        add(p,r1,135);gap(p,9);
+        add(p,r1,135);reveal(r1,100);gap(p,9);
         LinearLayout r2=row();
         r2.addView(lobbyTile("♞","CHESS","ذكاء واستراتيجية",Color.rgb(57,52,43),Color.rgb(27,29,29),()->Toast.makeText(this,"الشطرنج — مرحلة تفعيل اللعب",0).show()),new LinearLayout.LayoutParams(0,dp(135),1));
         r2.addView(new View(this),new LinearLayout.LayoutParams(dp(9),1));
         r2.addView(lobbyTile("⚄","TABLE / TAWLA","تحدي الطاولة",Color.rgb(78,47,27),Color.rgb(34,26,20),()->Toast.makeText(this,"الطاولة — مرحلة تفعيل اللعب",0).show()),new LinearLayout.LayoutParams(0,dp(135),1));
-        add(p,r2,135);gap(p,14);
+        add(p,r2,135);reveal(r2,220);gap(p,14);
         // Three compact quick actions sit above the five-tab navigation, like the reference.
         LinearLayout quick=row();quick.setPadding(dp(8),dp(5),dp(8),dp(5));
         quick.setBackground(shape(Color.rgb(23,24,22),Color.rgb(89,72,43),22));
@@ -174,7 +186,7 @@ public class MainActivity extends Activity {
             quick.addView(q,new LinearLayout.LayoutParams(0,dp(35),1));
             q.setOnClickListener(v->openNavigation(k==0?1:k==1?0:4));
         }
-        add(p,quick,45);gap(p,8);
+        add(p,quick,45);quick.setElevation(dp(7));reveal(quick,320);gap(p,8);
         addBottomNavigation(3);
         if(guestMode){gap(p,5);add(p,txt("وضع الضيف • أنشئ حساباً لحفظ تقدمك",9,GOLD,false),20);}
         root.startAnimation(new AlphaAnimation(.72f,1f){{setDuration(360);}});
