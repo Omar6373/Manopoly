@@ -1,4 +1,5 @@
 name: Build Manopoly APK and publish release
+# Rebuild after navigation icon update
 on:
   push:
     branches: [ main ]
