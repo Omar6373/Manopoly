@@ -223,19 +223,37 @@ public class MainActivity extends Activity {
         }
     }
     private void openNavigation(int index){
-        if(index>=3){showHome();return;}
-        String[] titles={"حسابي","الرسائل","الغرف","الألعاب","الرئيسية"};
-        String[] descriptions={"ملفك الشخصي وإعدادات الحساب","المحادثات الخاصة ورسائل الأصدقاء","الغرف العامة والخاصة والغرف المقترحة","اختر مانوبولي أو الدومينو أو الشطرنج أو الطاولة","الواجهة الرئيسية لمنصة HALA MANOPLY"};
+        if(index==3){showGames();return;}
+        if(index==4){showHome();return;}
+        String[] titles={"حسابي","الرسائل","الغرف"};
+        String[] descriptions={"ملفك الشخصي وإعدادات الحساب","المحادثات الخاصة ورسائل الأصدقاء","الغرف العامة والخاصة والغرف المقترحة"};
         base();LinearLayout p=page();gap(p,24);
         add(p,txt("HALA MANOPLY",13,GOLD,true),28);gap(p,20);
         add(p,txt(titles[index],27,Color.WHITE,true),52);
         add(p,txt(descriptions[index],13,MUTED,false),42);gap(p,20);
         LinearLayout panel=col();panel.setPadding(dp(18),dp(18),dp(18),dp(18));panel.setBackground(shape(Color.rgb(28,25,20),Color.rgb(111,83,43),20));
         add(panel,txt(index==0?"ملفك الشخصي":index==1?"رسائلك ومحادثاتك":"الغرف المتاحة",18,GOLD,true),42);
-        add(panel,txt("هذه الواجهة أصبحت مرتبطة بخيارها من الشريط السفلي. سيتم استكمال محتواها التفاعلي وربط الخدمات في المرحلة التالية.",12,Color.LTGRAY,false),72);
+        add(panel,txt("هذه الواجهة مرتبطة الآن بخيارها الصحيح من الشريط السفلي.",12,Color.LTGRAY,false),72);
         add(p,panel,-2);gap(p,18);add(p,btn("العودة إلى مركز الألعاب",true,this::showHome),52);
         addBottomNavigation(index);
-        root.startAnimation(new AlphaAnimation(.65f,1f){{setDuration(260);}});
+    }
+    private void showGames(){
+        base();LinearLayout p=page();p.setPadding(dp(12),dp(12),dp(12),dp(14));
+        add(p,txt("HALA MANOPLY",12,GOLD,true),26);gap(p,12);
+        add(p,txt("مركز الألعاب",25,Color.WHITE,true),48);
+        add(p,txt("اختَر اللعبة التي تريد الدخول إليها",12,MUTED,false),30);gap(p,12);
+        LinearLayout r1=row();
+        r1.addView(lobbyTile("file_00000000de1081f48613be1df967a933.png","MANOPOLY","مانوبولي",Color.rgb(218,153,37),()->Toast.makeText(this,"مانوبولي — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
+        r1.addView(lobbyTile("file_00000000d82c81f49eb5db38bb3b99be.png","DOMINO","دومينو",Color.rgb(23,151,197),()->Toast.makeText(this,"الدومينو — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        add(p,r1,184);gap(p,10);
+        LinearLayout r2=row();
+        r2.addView(lobbyTile("file_00000000db188210b7438ed3e7f96e13.png","TABLE","الطاولة",Color.rgb(36,151,76),()->Toast.makeText(this,"الطاولة — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
+        r2.addView(lobbyTile("file_00000000458481f4877c015f9ddf8e9e.png","CHESS","الشطرنج",Color.rgb(139,82,177),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        add(p,r2,184);gap(p,12);
+        add(p,txt("أربع ألعاب — منصة واحدة",11,MUTED,false),24);
+        addBottomNavigation(3);
     }
     private android.graphics.Bitmap assetBitmap(String file){
         try{InputStream in=getAssets().open(file);android.graphics.Bitmap bm=android.graphics.BitmapFactory.decodeStream(in);in.close();return bm;}catch(Exception e){return null;}
@@ -292,7 +310,7 @@ public class MainActivity extends Activity {
         add(p,r2,184);reveal(r2,220);gap(p,14);
         addBottomNavigation(4);
         if(guestMode){gap(p,5);add(p,txt("وضع الضيف • أنشئ حساباً لحفظ تقدمك",9,GOLD,false),20);}
-        root.startAnimation(new AlphaAnimation(.72f,1f){{setDuration(360);}});
+        
     }
 
 }
