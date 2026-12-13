@@ -88,13 +88,13 @@ public class MainActivity extends Activity {
         for(int i=0;i<labels.length;i++){
             final int idx=i; boolean active=i==selected;
             LinearLayout item=col();item.setGravity(Gravity.CENTER);item.setPadding(dp(1),dp(1),dp(1),dp(1));
-            TextView glyph=txt(icons[i],22,active?Color.rgb(255,220,151):Color.rgb(224,218,205),true);
+            TextView glyph=txt(icons[i],active?26:22,active?Color.rgb(255,232,184):Color.rgb(224,218,205),true);
             GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 active?new int[]{Color.rgb(105,78,34),Color.rgb(42,34,22)}:new int[]{Color.rgb(39,39,37),Color.rgb(17,18,18)});
-            iconBg.setShape(GradientDrawable.OVAL);iconBg.setStroke(dp(active?2:1),active?GOLD:Color.rgb(75,66,49));
+            iconBg.setShape(GradientDrawable.OVAL);iconBg.setStroke(dp(active?2:1),active?Color.rgb(255,220,151):Color.rgb(75,66,49));
             glyph.setBackground(iconBg);
-            if(active){glyph.setElevation(dp(8));glyph.setShadowLayer(dp(8),0,0,Color.rgb(183,135,57));}
-            item.addView(glyph,new LinearLayout.LayoutParams(dp(43),dp(43)));
+            if(active){glyph.setElevation(dp(12));glyph.setTranslationY(-dp(10));glyph.setShadowLayer(dp(10),0,0,Color.rgb(183,135,57));}
+            item.addView(glyph,new LinearLayout.LayoutParams(dp(active?54:43),dp(active?54:43)));
             TextView label=txt(labels[i],9,active?GOLD:Color.rgb(183,179,169),true);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(19));lp.topMargin=dp(3);item.addView(label,lp);
             if(i==0||i==4){
