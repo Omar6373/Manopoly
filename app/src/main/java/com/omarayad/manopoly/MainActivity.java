@@ -64,7 +64,8 @@ public class MainActivity extends Activity {
         TextView desc=txt(subtitle,11,Color.rgb(177,174,166),false);desc.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);add(info,desc,24);
         card.addView(info,new LinearLayout.LayoutParams(0,-2,1));
         TextView arrow=txt("‹",30,GOLD,true);card.addView(arrow,new LinearLayout.LayoutParams(dp(24),dp(40)));
-        reveal(card,0);\n        card.setOnClickListener(v->{v.animate().alpha(.82f).setDuration(90).withEndAction(()->v.animate().alpha(1f).setDuration(130).start()).start();Toast.makeText(this,name+" — سيتم تفعيل اللعب الفعلي ضمن مرحلة الألعاب",0).show();});
+        reveal(card,0);
+        card.setOnClickListener(v->{v.animate().alpha(.82f).setDuration(90).withEndAction(()->v.animate().alpha(1f).setDuration(130).start()).start();Toast.makeText(this,name+" — سيتم تفعيل اللعب الفعلي ضمن مرحلة الألعاب",0).show();});
         return card;
     }
     private TextView smallAction(String label,Runnable action){
