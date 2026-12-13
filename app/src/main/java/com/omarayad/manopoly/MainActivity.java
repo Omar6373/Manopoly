@@ -83,37 +83,31 @@ public class MainActivity extends Activity {
         LinearLayout nav=row();nav.setGravity(Gravity.CENTER);nav.setPadding(dp(7),dp(7),dp(7),dp(5));
         GradientDrawable navBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
             new int[]{Color.rgb(25,24,21),Color.rgb(8,9,10)});
-        navBg.setCornerRadius(dp(20));navBg.setStroke(dp(1),Color.rgb(112,86,43));nav.setBackground(navBg);
-        String[] labels={"الأصدقاء","المجلس","المعركة","مركز الألعاب","الأحداث"};
-        String[] icons={"♟","♜","⚔","♛","✦"};
+        navBg.setCornerRadius(dp(24));navBg.setStroke(dp(1),Color.rgb(112,86,43));nav.setBackground(navBg);
+        // Left-to-right order mirrors the approved Arabic RTL mockup.
+        String[] labels={"حسابي","الرسائل","الغرف","الألعاب","الرئيسية"};
+        String[] icons={"♙","▤","♧","♜","⌂"};
         for(int i=0;i<labels.length;i++){
             final int idx=i; boolean active=i==selected;
             LinearLayout item=col();item.setGravity(Gravity.CENTER);item.setPadding(dp(1),dp(1),dp(1),dp(1));
-            TextView glyph=txt(icons[i],active?26:22,active?Color.rgb(255,232,184):Color.rgb(224,218,205),true);
+            TextView glyph=txt(icons[i],active?29:23,active?Color.rgb(255,232,184):Color.rgb(196,177,139),true);
             GradientDrawable iconBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                active?new int[]{Color.rgb(105,78,34),Color.rgb(42,34,22)}:new int[]{Color.rgb(39,39,37),Color.rgb(17,18,18)});
+                active?new int[]{Color.rgb(112,83,39),Color.rgb(43,34,22)}:new int[]{Color.rgb(39,39,37),Color.rgb(17,18,18)});
             iconBg.setShape(GradientDrawable.OVAL);iconBg.setStroke(dp(active?2:1),active?Color.rgb(255,220,151):Color.rgb(75,66,49));
             glyph.setBackground(iconBg);
-            if(active){glyph.setElevation(dp(12));glyph.setTranslationY(-dp(10));glyph.setShadowLayer(dp(10),0,0,Color.rgb(183,135,57));}
-            item.addView(glyph,new LinearLayout.LayoutParams(dp(active?54:43),dp(active?54:43)));
-            TextView label=txt(labels[i],9,active?GOLD:Color.rgb(183,179,169),true);
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(19));lp.topMargin=dp(3);item.addView(label,lp);
-            if(i==0||i==4){
-                TextView dot=txt(i==0?"4":"1",8,Color.WHITE,true);
-                dot.setBackground(shape(Color.rgb(174,48,39),0,20));dot.setTextSize(8);
-                LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(15),dp(15));
-                bp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;bp.leftMargin=dp(13);bp.topMargin=dp(-64);
-                item.addView(dot,bp);
-            }
+            if(active){glyph.setElevation(dp(13));glyph.setTranslationY(-dp(11));glyph.setShadowLayer(dp(12),0,dp(2),Color.rgb(183,135,57));}
+            item.addView(glyph,new LinearLayout.LayoutParams(dp(active?58:46),dp(active?58:46)));
+            TextView label=txt(labels[i],10,active?GOLD:Color.rgb(183,179,169),active);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(20));lp.topMargin=dp(3);item.addView(label,lp);
+            if(active){TextView line=txt(" ",1,GOLD,true);line.setBackground(shape(GOLD,0,8));LinearLayout.LayoutParams ilp=new LinearLayout.LayoutParams(dp(24),dp(3));ilp.topMargin=dp(1);item.addView(line,ilp);}
             item.setOnClickListener(v->{
-                v.animate().scaleX(.88f).scaleY(.88f).setDuration(90)
-                 .withEndAction(()->v.animate().scaleX(1.10f).scaleY(1.10f).setDuration(130)
-                 .withEndAction(()->v.animate().scaleX(1f).scaleY(1f).setDuration(100).start()).start()).start();
+                v.animate().translationY(-dp(5)).scaleX(.94f).scaleY(.94f).setDuration(110)
+                    .withEndAction(()->v.animate().translationY(0).scaleX(1f).scaleY(1f).setDuration(180).start()).start();
                 openNavigation(idx);
             });
-            nav.addView(item,new LinearLayout.LayoutParams(0,dp(70),1));
+            nav.addView(item,new LinearLayout.LayoutParams(0,dp(78),1));
         }
-        root.addView(nav,new LinearLayout.LayoutParams(-1,dp(80)));
+        root.addView(nav,new LinearLayout.LayoutParams(-1,dp(88)));
         root.setPadding(dp(9),0,dp(9),dp(7));
     }
     private void openNavigation(int index){
@@ -131,19 +125,26 @@ public class MainActivity extends Activity {
         addBottomNavigation(index);
         root.startAnimation(new AlphaAnimation(.65f,1f){{setDuration(260);}});
     }
-    private LinearLayout lobbyTile(String symbol,String title,String sub,int c1,int c2,Runnable action){
+    private android.graphics.Bitmap assetBitmap(String file){
+        try{InputStream in=getAssets().open(file);android.graphics.Bitmap bm=android.graphics.BitmapFactory.decodeStream(in);in.close();return bm;}catch(Exception e){return null;}
+    }
+    private LinearLayout lobbyTile(String asset,String title,String sub,int color,Runnable action){
         LinearLayout tile=col();tile.setGravity(Gravity.CENTER);tile.setPadding(dp(8),dp(8),dp(8),dp(10));
-        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{c1,c2});
-        bg.setCornerRadius(dp(22));bg.setStroke(dp(1),Color.argb(150,255,255,255));tile.setBackground(bg);tile.setElevation(dp(7));
-        TextView art=txt(symbol,54,Color.WHITE,true);
-        GradientDrawable artBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(255,255,255),Color.rgb(235,228,211)});
-        artBg.setCornerRadius(dp(16));art.setBackground(artBg);art.setElevation(dp(3));
-        LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,dp(102));tile.addView(art,ap);
-        gap(tile,8);TextView name=txt(title,17,Color.WHITE,true);name.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);add(tile,name,28);
-        TextView desc=txt(sub,11,Color.argb(235,255,255,255),false);desc.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);add(tile,desc,22);
-        reveal(tile,80);tile.setOnClickListener(v->{v.animate().alpha(.86f).setDuration(80).withEndAction(()->v.animate().alpha(1f).setDuration(120).start()).start();action.run();});
+        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{color,blend(color,0.78f)});
+        bg.setCornerRadius(dp(24));bg.setStroke(dp(1),Color.argb(190,255,255,255));tile.setBackground(bg);tile.setElevation(dp(7));
+        ImageView art=new ImageView(this);art.setImageBitmap(assetBitmap(asset));art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        art.setBackground(shape(Color.WHITE,Color.rgb(245,239,222),17));art.setClipToOutline(true);art.setElevation(dp(3));
+        LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,dp(116));tile.addView(art,ap);
+        // Gentle independent artwork float; card frame and labels remain still.
+        ObjectAnimator floatArt=ObjectAnimator.ofFloat(art,View.TRANSLATION_Y,0f,-dp(3),0f);
+        floatArt.setDuration(2800);floatArt.setRepeatCount(ValueAnimator.INFINITE);floatArt.setRepeatMode(ValueAnimator.RESTART);floatArt.setInterpolator(new AccelerateDecelerateInterpolator());floatArt.start();
+        gap(tile,8);TextView name=txt(title,18,Color.WHITE,true);name.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);add(tile,name,28);
+        TextView desc=txt(sub,12,Color.argb(245,255,255,255),false);desc.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);add(tile,desc,22);
+        reveal(tile,80);tile.setOnClickListener(v->{v.animate().alpha(.88f).setDuration(90).withEndAction(()->v.animate().alpha(1f).setDuration(120).start()).start();action.run();});
         return tile;
     }
+    private int blend(int c,float f){return Color.rgb((int)(Color.red(c)*f),(int)(Color.green(c)*f),(int)(Color.blue(c)*f));}
     private void showHome(){
         base();LinearLayout p=page();p.setPadding(dp(12),dp(8),dp(12),dp(14));
         // Compact top status strip, matching the reference screen hierarchy.
@@ -168,15 +169,15 @@ public class MainActivity extends Activity {
         add(p,txt("اختر لعبتك",18,Color.WHITE,true),30);
         add(p,txt("أربع تجارب — عالم واحد",10,MUTED,false),20);gap(p,8);
         LinearLayout r1=row();
-        r1.addView(lobbyTile("🏙️🎲","MANOPOLY","مانوبولي",Color.rgb(222,157,37),Color.rgb(184,111,18),()->Toast.makeText(this,"مانوبولي — واجهة اللعبة قيد البناء",0).show()),new LinearLayout.LayoutParams(0,dp(166),1));
-        r1.addView(new View(this),new LinearLayout.LayoutParams(dp(9),1));
-        r1.addView(lobbyTile("⚫⚪","DOMINO","دومينو",Color.rgb(26,157,204),Color.rgb(12,113,160),()->Toast.makeText(this,"الدومينو — واجهة اللعبة قيد البناء",0).show()),new LinearLayout.LayoutParams(0,dp(166),1));
-        add(p,r1,166);reveal(r1,100);gap(p,10);
+        r1.addView(lobbyTile("file_00000000de1081f48613be1df967a933.png","MANOPOLY","مانوبولي",Color.rgb(218,153,37),()->Toast.makeText(this,"مانوبولي — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
+        r1.addView(lobbyTile("file_00000000d82c81f49eb5db38bb3b99be.png","DOMINO","دومينو",Color.rgb(23,151,197),()->Toast.makeText(this,"الدومينو — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        add(p,r1,184);reveal(r1,100);gap(p,10);
         LinearLayout r2=row();
-        r2.addView(lobbyTile("🎲⚪","TABLE","الطاولة",Color.rgb(38,160,79),Color.rgb(17,116,54),()->Toast.makeText(this,"الطاولة — واجهة اللعبة قيد البناء",0).show()),new LinearLayout.LayoutParams(0,dp(166),1));
-        r2.addView(new View(this),new LinearLayout.LayoutParams(dp(9),1));
-        r2.addView(lobbyTile("♟️👑","CHESS","الشطرنج",Color.rgb(143,87,184),Color.rgb(99,52,143),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد البناء",0).show()),new LinearLayout.LayoutParams(0,dp(166),1));
-        add(p,r2,166);reveal(r2,220);gap(p,14);
+        r2.addView(lobbyTile("file_00000000db188210b7438ed3e7f96e13.png","TABLE","الطاولة",Color.rgb(36,151,76),()->Toast.makeText(this,"الطاولة — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
+        r2.addView(lobbyTile("file_00000000458481f4877c015f9ddf8e9e.png","CHESS","الشطرنج",Color.rgb(139,82,177),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        add(p,r2,184);reveal(r2,220);gap(p,14);
         // Three compact quick actions sit above the five-tab navigation, like the reference.
         LinearLayout quick=row();quick.setPadding(dp(8),dp(5),dp(8),dp(5));
         quick.setBackground(shape(Color.rgb(23,24,22),Color.rgb(89,72,43),22));
@@ -187,7 +188,7 @@ public class MainActivity extends Activity {
             q.setOnClickListener(v->openNavigation(k==0?1:k==1?0:4));
         }
         add(p,quick,45);quick.setElevation(dp(7));reveal(quick,320);gap(p,8);
-        addBottomNavigation(3);
+        addBottomNavigation(4);
         if(guestMode){gap(p,5);add(p,txt("وضع الضيف • أنشئ حساباً لحفظ تقدمك",9,GOLD,false),20);}
         root.startAnimation(new AlphaAnimation(.72f,1f){{setDuration(360);}});
     }
