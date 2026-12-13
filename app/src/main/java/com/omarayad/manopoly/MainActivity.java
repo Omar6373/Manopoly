@@ -111,15 +111,15 @@ public class MainActivity extends Activity {
         root.setPadding(dp(9),0,dp(9),dp(7));
     }
     private void openNavigation(int index){
-        if(index==3){showHome();return;}
-        String[] titles={"الأصدقاء","المجلس","المعركة","مركز الألعاب","الأحداث"};
-        String[] descriptions={"قائمة الأصدقاء، طلبات الصداقة وحالة الاتصال","المجلس الاجتماعي والغرف الصوتية والمحادثات","التحديات والمنافسات بين اللاعبين","اختر مانوبولي أو الدومينو أو الشطرنج أو الطاولة","الهدايا والفعاليات والمكافآت اليومية"};
+        if(index>=3){showHome();return;}
+        String[] titles={"حسابي","الرسائل","الغرف","الألعاب","الرئيسية"};
+        String[] descriptions={"ملفك الشخصي وإعدادات الحساب","المحادثات الخاصة ورسائل الأصدقاء","الغرف العامة والخاصة والغرف المقترحة","اختر مانوبولي أو الدومينو أو الشطرنج أو الطاولة","الواجهة الرئيسية لمنصة HALA MANOPLY"};
         base();LinearLayout p=page();gap(p,24);
         add(p,txt("HALA MANOPLY",13,GOLD,true),28);gap(p,20);
         add(p,txt(titles[index],27,Color.WHITE,true),52);
         add(p,txt(descriptions[index],13,MUTED,false),42);gap(p,20);
         LinearLayout panel=col();panel.setPadding(dp(18),dp(18),dp(18),dp(18));panel.setBackground(shape(Color.rgb(28,25,20),Color.rgb(111,83,43),20));
-        add(panel,txt(index==0?"أصدقاؤك في مكان واحد":index==1?"المجلس الاجتماعي":index==2?"ساحة المنافسة":"آخر الأخبار والهدايا",18,GOLD,true),42);
+        add(panel,txt(index==0?"ملفك الشخصي":index==1?"رسائلك ومحادثاتك":"الغرف المتاحة",18,GOLD,true),42);
         add(panel,txt("هذه الواجهة أصبحت مرتبطة بخيارها من الشريط السفلي. سيتم استكمال محتواها التفاعلي وربط الخدمات في المرحلة التالية.",12,Color.LTGRAY,false),72);
         add(p,panel,-2);gap(p,18);add(p,btn("العودة إلى مركز الألعاب",true,this::showHome),52);
         addBottomNavigation(index);
@@ -178,16 +178,6 @@ public class MainActivity extends Activity {
         r2.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
         r2.addView(lobbyTile("file_00000000458481f4877c015f9ddf8e9e.png","CHESS","الشطرنج",Color.rgb(139,82,177),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         add(p,r2,184);reveal(r2,220);gap(p,14);
-        // Three compact quick actions sit above the five-tab navigation, like the reference.
-        LinearLayout quick=row();quick.setPadding(dp(8),dp(5),dp(8),dp(5));
-        quick.setBackground(shape(Color.rgb(23,24,22),Color.rgb(89,72,43),22));
-        String[] quickNames={"الغرف","الأصدقاء","المتجر"};
-        for(int i=0;i<quickNames.length;i++){
-            final int k=i;TextView q=txt(quickNames[i],10,i==1?GOLD:Color.WHITE,true);
-            quick.addView(q,new LinearLayout.LayoutParams(0,dp(35),1));
-            q.setOnClickListener(v->openNavigation(k==0?1:k==1?0:4));
-        }
-        add(p,quick,45);quick.setElevation(dp(7));reveal(quick,320);gap(p,8);
         addBottomNavigation(4);
         if(guestMode){gap(p,5);add(p,txt("وضع الضيف • أنشئ حساباً لحفظ تقدمك",9,GOLD,false),20);}
         root.startAnimation(new AlphaAnimation(.72f,1f){{setDuration(360);}});
