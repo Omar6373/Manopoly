@@ -88,9 +88,9 @@ public class MainActivity extends Activity {
         nav.setGravity(Gravity.CENTER);
         nav.setPadding(dp(8),dp(8),dp(8),dp(7));
         GradientDrawable navBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.rgb(28,26,22),Color.rgb(9,10,11)});
+            new int[]{Color.rgb(31,32,34),Color.rgb(9,10,12)});
         navBg.setCornerRadius(dp(25));
-        navBg.setStroke(dp(1),Color.rgb(111,83,43));
+        navBg.setStroke(dp(1),Color.rgb(104,106,111));
         nav.setBackground(navBg);
         nav.setElevation(dp(10));
 
@@ -108,9 +108,9 @@ public class MainActivity extends Activity {
             iconFrame.setClipToPadding(false);
             if(active){
                 GradientDrawable activeBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    new int[]{Color.rgb(112,82,38),Color.rgb(42,32,20)});
+                    new int[]{Color.rgb(91,94,101),Color.rgb(43,45,50)});
                 activeBg.setShape(GradientDrawable.OVAL);
-                activeBg.setStroke(dp(1.5f),Color.rgb(246,207,133));
+                activeBg.setStroke(dp(1.5f),Color.rgb(205,208,215));
                 iconFrame.setBackground(activeBg);
                 iconFrame.setElevation(dp(8));
             }
@@ -120,19 +120,19 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams frameLp=new LinearLayout.LayoutParams(dp(active?48:42),dp(active?48:42));
             item.addView(iconFrame,frameLp);
             if(active){
-                iconFrame.setScaleX(.72f);iconFrame.setScaleY(.72f);iconFrame.setRotation(-12f);iconFrame.setAlpha(.55f);
+                iconFrame.setScaleX(.68f);iconFrame.setScaleY(.68f);iconFrame.setRotation(-16f);iconFrame.setAlpha(.45f);
                 iconFrame.animate().scaleX(1f).scaleY(1f).rotation(0f).alpha(1f)
-                    .setStartDelay(35).setDuration(430).setInterpolator(new OvershootInterpolator(1.45f)).start();
+                    .setStartDelay(25).setDuration(520).setInterpolator(new OvershootInterpolator(1.7f)).start();
             }
 
-            TextView label=txt(labels[i],10,active?Color.rgb(238,197,119):Color.rgb(166,160,148),active);
+            TextView label=txt(labels[i],10,active?Color.rgb(232,234,239):Color.rgb(157,160,167),active);
             LinearLayout.LayoutParams labelLp=new LinearLayout.LayoutParams(-1,dp(20));
             labelLp.topMargin=dp(4);
             item.addView(label,labelLp);
             if(active){label.setAlpha(0f);label.setTranslationY(dp(5));label.animate().alpha(1f).translationY(0).setStartDelay(90).setDuration(260).start();}
             if(active){
                 View indicator=new View(this);
-                indicator.setBackground(shape(Color.rgb(226,184,101),0,8));
+                indicator.setBackground(shape(Color.rgb(202,207,216),0,8));
                 LinearLayout.LayoutParams indicatorLp=new LinearLayout.LayoutParams(dp(20),dp(2));
                 indicatorLp.topMargin=dp(1);
                 item.addView(indicator,indicatorLp);
@@ -156,7 +156,7 @@ public class MainActivity extends Activity {
         NavIconView(int kind,boolean active){
             super(MainActivity.this);
             this.kind=kind;
-            color=active?Color.rgb(255,231,184):Color.rgb(194,177,145);
+            color=active?Color.rgb(242,244,248):Color.rgb(166,170,179);
             paint.setColor(color);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(1.8f);
@@ -308,10 +308,11 @@ public class MainActivity extends Activity {
 
     private void animateScreenIn(){
         if(root==null)return;
-        root.setAlpha(.82f);
-        root.setTranslationY(dp(12));
-        root.animate().alpha(1f).translationY(0).setDuration(300)
-            .setInterpolator(new OvershootInterpolator(.65f)).start();
+        root.setAlpha(.72f);
+        root.setTranslationY(dp(9));
+        root.setScaleX(.985f);root.setScaleY(.985f);
+        root.animate().alpha(1f).translationY(0).scaleX(1f).scaleY(1f).setDuration(360)
+            .setInterpolator(new OvershootInterpolator(.85f)).start();
     }
 
 }
