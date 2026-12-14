@@ -235,14 +235,14 @@ public class MainActivity extends Activity {
         add(p,txt("مركز الألعاب",25,Color.WHITE,true),48);
         add(p,txt("اختَر اللعبة التي تريد الدخول إليها",12,MUTED,false),30);gap(p,12);
         LinearLayout r1=row();
-        r1.addView(lobbyTile("file_00000000de1081f48613be1df967a933.png","MANOPOLY","مانوبولي",Color.rgb(218,153,37),()->Toast.makeText(this,"مانوبولي — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY","مانوبولي",Color.rgb(218,153,37),()->Toast.makeText(this,"مانوبولي — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         r1.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r1.addView(lobbyTile("file_00000000d82c81f49eb5db38bb3b99be.png","DOMINO","دومينو",Color.rgb(23,151,197),()->Toast.makeText(this,"الدومينو — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(lobbyTile("Screenshot_20261214-220851~5.jpg","DOMINO","دومينو",Color.rgb(23,151,197),()->Toast.makeText(this,"الدومينو — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         add(p,r1,184);gap(p,10);
         LinearLayout r2=row();
-        r2.addView(lobbyTile("file_00000000db188210b7438ed3e7f96e13.png","TABLE","الطاولة",Color.rgb(36,151,76),()->Toast.makeText(this,"الطاولة — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(lobbyTile("Screenshot_20261214-220851~3.jpg","TABLE","الطاولة",Color.rgb(36,151,76),()->Toast.makeText(this,"الطاولة — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         r2.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r2.addView(lobbyTile("file_00000000458481f4877c015f9ddf8e9e.png","CHESS","الشطرنج",Color.rgb(139,82,177),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(lobbyTile("Screenshot_20261214-220851~2.jpg","CHESS","الشطرنج",Color.rgb(139,82,177),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         add(p,r2,184);gap(p,12);
         add(p,txt("أربع ألعاب — منصة واحدة",11,MUTED,false),24);
         addBottomNavigation(3);
@@ -330,14 +330,14 @@ public class MainActivity extends Activity {
         add(p,txt("اختر لعبتك",18,Color.WHITE,true),30);
         add(p,txt("أربع تجارب — عالم واحد",10,MUTED,false),20);gap(p,8);
         LinearLayout r1=row();
-        r1.addView(lobbyTile("file_00000000de1081f48613be1df967a933.png","MANOPOLY","مانوبولي",Color.rgb(218,153,37),()->Toast.makeText(this,"مانوبولي — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY","مانوبولي",Color.rgb(218,153,37),()->Toast.makeText(this,"مانوبولي — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         r1.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r1.addView(lobbyTile("file_00000000d82c81f49eb5db38bb3b99be.png","DOMINO","دومينو",Color.rgb(23,151,197),()->Toast.makeText(this,"الدومينو — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(lobbyTile("Screenshot_20261214-220851~5.jpg","DOMINO","دومينو",Color.rgb(23,151,197),()->Toast.makeText(this,"الدومينو — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         add(p,r1,184);reveal(r1,100);gap(p,10);
         LinearLayout r2=row();
-        r2.addView(lobbyTile("file_00000000db188210b7438ed3e7f96e13.png","TABLE","الطاولة",Color.rgb(36,151,76),()->Toast.makeText(this,"الطاولة — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(lobbyTile("Screenshot_20261214-220851~3.jpg","TABLE","الطاولة",Color.rgb(36,151,76),()->Toast.makeText(this,"الطاولة — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         r2.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r2.addView(lobbyTile("file_00000000458481f4877c015f9ddf8e9e.png","CHESS","الشطرنج",Color.rgb(139,82,177),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(lobbyTile("Screenshot_20261214-220851~2.jpg","CHESS","الشطرنج",Color.rgb(139,82,177),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         add(p,r2,184);reveal(r2,220);gap(p,14);
         addBottomNavigation(3);
         if(guestMode){gap(p,5);add(p,txt("وضع الضيف • أنشئ حساباً لحفظ تقدمك",9,GOLD,false),20);}
