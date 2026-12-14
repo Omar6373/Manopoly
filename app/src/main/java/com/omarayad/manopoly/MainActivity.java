@@ -490,8 +490,7 @@ public class MainActivity extends Activity {
                     final int index=rowIndex*3+colIndex;
                     LinearLayout tile=col();tile.setGravity(Gravity.CENTER);tile.setPadding(dp(5),dp(7),dp(5),dp(5));
                     tile.setBackground(raisedSurface(Color.rgb(12,112,99),Color.rgb(5,48,53),Color.rgb(46,210,190),15));
-                    TextView art=txt(storeSymbols[index],37,new int[]{Color.rgb(255,220,142),Color.rgb(119,231,255),Color.rgb(245,219,166),Color.rgb(255,205,121),Color.rgb(177,232,255),Color.rgb(255,222,157),Color.rgb(132,230,215),Color.rgb(255,220,143),Color.rgb(175,244,235)}[index],true);
-                    art.setBackground(raisedSurface(Color.rgb(28,142,124),Color.rgb(7,69,69),Color.rgb(91,238,210),13));art.setElevation(dp(7));
+                    StoreCategoryArt art=new StoreCategoryArt(this,index,0);art.setElevation(dp(7));
                     add(tile,art,68);gap(tile,5);
                     TextView name=txt(storeCategories[index],10,Color.WHITE,true);name.setMinHeight(dp(35));add(tile,name,-2);
                     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(133),1);lp.setMargins(dp(3),0,dp(3),0);shelf.addView(tile,lp);
@@ -524,9 +523,8 @@ public class MainActivity extends Activity {
                     TextView tick=txt(isSelected?"✓":"",13,Color.rgb(5,36,30),true);
                     tick.setBackground(shape(isSelected?Color.rgb(108,255,208):Color.TRANSPARENT,0,20));
                     LinearLayout.LayoutParams tickLp=new LinearLayout.LayoutParams(dp(24),dp(24));tickLp.gravity=Gravity.RIGHT;card.addView(tick,tickLp);
-                    TextView icon=txt(storeProductIcons[category][item],30,Color.rgb(222,245,226),true);
-                    icon.setBackground(raisedSurface(Color.rgb(30,104,93),Color.rgb(8,49,51),Color.rgb(74,186,163),12));
-                    add(card,icon,dp(62));gap(card,6);
+                    StoreCategoryArt icon=new StoreCategoryArt(this,category,item+1);icon.setElevation(dp(5));
+                    add(card,icon,62);gap(card,6);
                     TextView label=txt(storeProductNames[category][item],10,Color.WHITE,true);label.setMinHeight(dp(32));add(card,label,-2);
                     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(128),1);lp.setMargins(dp(3),0,dp(3),0);shelf.addView(card,lp);
                     card.setOnClickListener(v->{press3D(v);chooseStoreItem(category,item);showStore();});
@@ -597,3 +595,49 @@ public class MainActivity extends Activity {
     }
 
 }
+
+    private class StoreCategoryArt extends View {
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int category,variant;
+        StoreCategoryArt(Activity context,int category,int variant){super(context);this.category=category;this.variant=variant;}
+        private void fill(Canvas c,int color){paint.setColor(color);paint.setStyle(Paint.Style.FILL);paint.setShader(null);}
+        private void rect(Canvas c,float l,float t,float r,float b,float radius,int color){fill(c,color);c.drawRoundRect(new android.graphics.RectF(l,t,r,b),radius,radius,paint);}
+        private void grad(Canvas c,float l,float t,float r,float b,float radius,int a,int z){paint.setStyle(Paint.Style.FILL);paint.setShader(new android.graphics.LinearGradient(l,t,r,b,a,z,android.graphics.Shader.TileMode.CLAMP));c.drawRoundRect(new android.graphics.RectF(l,t,r,b),radius,radius,paint);paint.setShader(null);}
+        private void oval(Canvas c,float l,float t,float r,float b,int color){fill(c,color);c.drawOval(new android.graphics.RectF(l,t,r,b),paint);}
+        private void stroke(Canvas c,float l,float t,float r,float b,int color,float width){paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(width);paint.setColor(color);c.drawRoundRect(new android.graphics.RectF(l,t,r,b),9,9,paint);paint.setStyle(Paint.Style.FILL);}
+        @Override protected void onDraw(Canvas c){
+            super.onDraw(c);float w=getWidth(),h=getHeight();c.save();c.scale(w/100f,h/100f);
+            int mint=Color.rgb(111,244,211),gold=Color.rgb(255,218,145),dark=Color.rgb(8,43,47),cyan=Color.rgb(103,221,244);
+            paint.setColor(Color.argb(55,50,255,207));paint.setMaskFilter(new android.graphics.BlurMaskFilter(9,android.graphics.BlurMaskFilter.Blur.NORMAL));c.drawOval(new android.graphics.RectF(13,76,87,94),paint);paint.setMaskFilter(null);
+            grad(c,12,75,88,88,7,Color.rgb(57,225,188),Color.rgb(5,82,80));oval(c,12,82,88,92,Color.rgb(5,48,52));
+            switch(category){
+                case 0: case 6:
+                    grad(c,22,9,78,74,8,Color.rgb(35,140,126),Color.rgb(5,38,49));rect(c,30,18,70,67,4,Color.rgb(7,45,53));
+                    if(category==0){grad(c,35,24,65,57,3,Color.rgb(52,155,151),Color.rgb(12,70,81));stroke(c,35,24,65,57,mint,2);rect(c,42,59,58,68,2,gold);}
+                    else{oval(c,31,29,69,62,Color.rgb(14,106,92));oval(c,41,17,61,47,Color.rgb(53,174,147));oval(c,49,12,58,23,gold);}break;
+                case 1:
+                    android.graphics.Path top=new android.graphics.Path();top.moveTo(50,10);top.lineTo(81,27);top.lineTo(50,44);top.lineTo(19,27);top.close();grad(c,19,10,81,44,2,Color.rgb(231,255,245),Color.rgb(91,206,186));c.drawPath(top,paint);
+                    android.graphics.Path left=new android.graphics.Path();left.moveTo(19,27);left.lineTo(50,44);left.lineTo(50,79);left.lineTo(19,61);left.close();fill(c,Color.rgb(30,151,133));c.drawPath(left,paint);
+                    android.graphics.Path right=new android.graphics.Path();right.moveTo(81,27);right.lineTo(50,44);right.lineTo(50,79);right.lineTo(81,61);right.close();fill(c,Color.rgb(8,91,91));c.drawPath(right,paint);
+                    oval(c,41,21,47,27,dark);oval(c,56,30,62,36,dark);oval(c,30,47,36,53,Color.WHITE);oval(c,44,56,50,62,Color.WHITE);oval(c,62,46,68,52,Color.WHITE);break;
+                case 2:
+                    oval(c,24,69,76,82,gold);grad(c,34,61,66,73,5,Color.rgb(255,239,184),Color.rgb(163,102,37));rect(c,43,34,57,65,6,Color.rgb(255,224,151));oval(c,36,27,64,42,Color.rgb(248,205,119));
+                    android.graphics.Path crown=new android.graphics.Path();crown.moveTo(33,35);crown.lineTo(29,15);crown.lineTo(43,26);crown.lineTo(50,9);crown.lineTo(57,26);crown.lineTo(71,15);crown.lineTo(67,35);crown.close();fill(c,gold);c.drawPath(crown,paint);break;
+                case 3:
+                    grad(c,26,16,74,73,9,Color.rgb(255,228,155),Color.rgb(138,82,30));rect(c,34,24,66,66,6,Color.rgb(19,89,77));stroke(c,34,24,66,66,gold,2);
+                    oval(c,43,8,57,24,mint);rect(c,40,35,60,39,2,gold);rect(c,40,45,60,49,2,gold);rect(c,40,55,55,59,2,gold);break;
+                case 4:
+                    grad(c,27,10,73,76,9,Color.rgb(255,249,223),Color.rgb(153,171,162));rect(c,31,15,69,71,7,Color.rgb(239,232,211));stroke(c,31,15,69,71,gold,2);
+                    int[][] dots={{38,24},{62,24},{50,43},{38,62},{62,62}};for(int[] d:dots)oval(c,d[0]-3,d[1]-3,d[0]+3,d[1]+3,Color.rgb(28,62,58));break;
+                case 5:
+                    oval(c,17,7,83,75,gold);oval(c,22,12,78,69,Color.rgb(12,68,63));oval(c,29,19,71,62,Color.rgb(96,180,156));oval(c,41,25,59,44,Color.rgb(245,205,154));rect(c,34,44,66,66,15,Color.rgb(22,66,67));break;
+                case 7:
+                    grad(c,16,22,84,68,8,Color.rgb(230,255,240),Color.rgb(94,173,149));stroke(c,16,22,84,68,gold,2);rect(c,24,29,44,61,5,Color.rgb(16,91,81));oval(c,29,34,39,45,gold);rect(c,28,47,40,57,4,mint);rect(c,51,35,75,39,2,Color.rgb(20,83,74));rect(c,51,45,71,49,2,Color.rgb(20,83,74));rect(c,51,55,67,59,2,Color.rgb(20,83,74));break;
+                case 8:
+                    for(int i=0;i<3;i++){paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(4-i);paint.setColor(i==0?gold:i==1?mint:cyan);c.drawOval(new android.graphics.RectF(23+i*5,8+i*5,77-i*5,74-i*5),paint);}paint.setStyle(Paint.Style.FILL);
+                    android.graphics.Path spark=new android.graphics.Path();spark.moveTo(50,15);spark.lineTo(57,39);spark.lineTo(76,47);spark.lineTo(56,54);spark.lineTo(50,76);spark.lineTo(43,54);spark.lineTo(24,47);spark.lineTo(44,39);spark.close();grad(c,24,15,76,76,2,gold,mint);c.drawPath(spark,paint);break;
+            }
+            if(variant>0){int accent=new int[]{gold,mint,cyan,Color.rgb(255,160,105),Color.rgb(194,173,255),Color.rgb(255,238,185)}[(variant-1)%6];oval(c,72,8,84,20,accent);oval(c,76,12,80,16,Color.WHITE);}
+            c.restore();
+        }
+    }
