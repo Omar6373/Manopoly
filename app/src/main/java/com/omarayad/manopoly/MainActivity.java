@@ -57,32 +57,32 @@ public class MainActivity extends Activity {
         add(copy,title,25);add(copy,sub,22);
         line.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
         final boolean[] state={initial};
-        LinearLayout shell=new LinearLayout(this);shell.setGravity(Gravity.CENTER);
-        shell.setPadding(dp(2),dp(2),dp(2),dp(2));
-        shell.setBackground(raisedSurface(initial?Color.rgb(34,190,145):Color.rgb(91,105,99),
+        FrameLayout track=new FrameLayout(this);
+        track.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        track.setBackground(raisedSurface(initial?Color.rgb(34,190,145):Color.rgb(91,105,99),
             initial?Color.rgb(8,105,79):Color.rgb(54,65,60),
             initial?Color.rgb(145,245,213):Color.rgb(157,174,163),30));
-        shell.setElevation(dp(5));
+        track.setElevation(dp(5));
         TextView knob=txt(initial?"✓":"",17,initial?Color.rgb(8,111,79):Color.rgb(85,96,89),true);
-        knob.setBackground(raisedSurface(Color.rgb(255,255,248),Color.rgb(214,221,211),
-            Color.WHITE,24));
+        knob.setBackground(raisedSurface(Color.rgb(255,255,248),Color.rgb(214,221,211),Color.WHITE,24));
         knob.setElevation(dp(5));
-        LinearLayout.LayoutParams knobLp=new LinearLayout.LayoutParams(dp(25),dp(25));
-        knobLp.gravity=initial?Gravity.RIGHT|Gravity.CENTER_VERTICAL:Gravity.LEFT|Gravity.CENTER_VERTICAL;
-        shell.addView(knob,knobLp);
-        LinearLayout.LayoutParams switchLp=new LinearLayout.LayoutParams(dp(52),dp(32));
+        FrameLayout.LayoutParams knobLp=new FrameLayout.LayoutParams(dp(25),dp(25),
+            initial?Gravity.RIGHT|Gravity.CENTER_VERTICAL:Gravity.LEFT|Gravity.CENTER_VERTICAL);
+        knobLp.setMargins(dp(2),0,dp(2),0);
+        track.addView(knob,knobLp);
+        LinearLayout.LayoutParams switchLp=new LinearLayout.LayoutParams(dp(54),dp(32));
         switchLp.gravity=Gravity.CENTER_VERTICAL;
-        line.addView(shell,switchLp);
-        shell.setOnClickListener(v->{
+        line.addView(track,switchLp);
+        track.setOnClickListener(v->{
             state[0]=!state[0];
             knob.setText(state[0]?"✓":"");
-            shell.setBackground(raisedSurface(state[0]?Color.rgb(34,190,145):Color.rgb(91,105,99),
+            track.setBackground(raisedSurface(state[0]?Color.rgb(34,190,145):Color.rgb(91,105,99),
                 state[0]?Color.rgb(8,105,79):Color.rgb(54,65,60),
                 state[0]?Color.rgb(145,245,213):Color.rgb(157,174,163),30));
-            LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)knob.getLayoutParams();
+            FrameLayout.LayoutParams lp=(FrameLayout.LayoutParams)knob.getLayoutParams();
             lp.gravity=state[0]?Gravity.RIGHT|Gravity.CENTER_VERTICAL:Gravity.LEFT|Gravity.CENTER_VERTICAL;
             knob.setLayoutParams(lp);
-            press3D(shell);
+            press3D(track);
             changed.accept(state[0]);
         });
         return line;
@@ -99,8 +99,8 @@ public class MainActivity extends Activity {
         TextView heading=txt(tr("الإعدادات  ⚙","Settings  ⚙"),23,Color.rgb(255,224,157),true);
         add(panel,heading,46);
         LinearLayout tabs=row();
-        TextView privacy=raisedChoice(tr("الخصوصية","Privacy"),active[0].equals("privacy"),()->showSettingsDialog("privacy"));
-        TextView account=raisedChoice(tr("الحساب","Account"),active[0].equals("account"),()->showSettingsDialog("account"));
+        TextView privacy=raisedChoice(tr("الخصوصية","Privacy"),active[0].equals("privacy"),()->switchSettingsTab("privacy"));
+        TextView account=raisedChoice(tr("الحساب","Account"),active[0].equals("account"),()->switchSettingsTab("account"));
         LinearLayout.LayoutParams tabLp=new LinearLayout.LayoutParams(0,dp(48),1);
         tabs.addView(privacy,tabLp);
         View tabGap=new View(this);tabs.addView(tabGap,new LinearLayout.LayoutParams(dp(8),1));
@@ -135,11 +135,22 @@ public class MainActivity extends Activity {
             dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels-dp(24),-2);
         }
     }
+    private void switchSettingsTab(String tab){
+        if(activeDialog!=null){
+            android.app.AlertDialog old=activeDialog;
+            activeDialog=null;
+            old.setOnDismissListener(d->showSettingsDialog(tab));
+            old.dismiss();
+        }else showSettingsDialog(tab);
+    }
     private void changeSettingsLanguage(boolean value,String tab){
         saveLanguage(value);
-        if(activeDialog!=null)activeDialog.dismiss();
-        showHome();
-        showSettingsDialog(tab);
+        if(activeDialog!=null){
+            android.app.AlertDialog old=activeDialog;
+            activeDialog=null;
+            old.setOnDismissListener(d->{showHome();showSettingsDialog(tab);});
+            old.dismiss();
+        }else{showHome();showSettingsDialog(tab);}
     }
     private void breathe(View v,long delay){
         ObjectAnimator a=ObjectAnimator.ofPropertyValuesHolder(v,
@@ -162,13 +173,13 @@ public class MainActivity extends Activity {
     private TextView btn(String s,boolean primary,Runnable run){TextView t=txt(s,15,primary?Color.rgb(22,22,22):Color.WHITE,true);t.setPadding(dp(12),dp(12),dp(12),dp(12));t.setBackground(shape(primary?GOLD:PANEL,primary?0:Color.rgb(70,62,47),16));t.setOnClickListener(v->{v.animate().scaleX(.97f).scaleY(.97f).setDuration(80).withEndAction(()->v.animate().scaleX(1).scaleY(1).setDuration(100).start()).start();run.run();});return t;}
     private void logo(LinearLayout p,int h){try{InputStream in=getAssets().open("hm-logo.webp");android.graphics.Bitmap bm=android.graphics.BitmapFactory.decodeStream(in);in.close();ImageView iv=new ImageView(this);iv.setImageBitmap(bm);iv.setAdjustViewBounds(true);iv.setScaleType(ImageView.ScaleType.FIT_CENTER);add(p,iv,h);}catch(Exception e){add(p,txt("♛ HM",48,Color.WHITE,true),h);}}
     private void showSplash(){base();LinearLayout p=page();p.setGravity(Gravity.CENTER);gap(p,60);logo(p,220);gap(p,12);add(p,txt("HALA MANOPLY",25,Color.WHITE,true),44);add(p,txt("A SOCIAL WORLD OF GAMES",10,GOLD,true),28);gap(p,90);add(p,txt("ASHURIAN STUDIO",11,MUTED,true),30);root.startAnimation(new AlphaAnimation(.15f,1f){{setDuration(1100);}});new android.os.Handler().postDelayed(this::showWelcome,1600);}
-    private void showWelcome(){base();LinearLayout p=page();gap(p,14);logo(p,220);gap(p,8);add(p,txt(tr("عالمك... لعبتك... وأصدقاؤك","Your world... your game... your friends"),22,Color.WHITE,true),48);add(p,txt("أربع ألعاب، مجتمع واحد، وتجربة ملكية",13,MUTED,false),32);gap(p,24);
-        LinearLayout hero=col();hero.setPadding(dp(18),dp(16),dp(18),dp(16));hero.setBackground(shape(Color.rgb(25,24,22),GOLD,22));add(hero,txt("مرحباً بك في HALA MANOPLY",18,GOLD,true),42);add(hero,txt("ابدأ رحلتك في عالم المنافسة والتواصل",13,Color.LTGRAY,false),34);add(p,hero,-2);gap(p,24);
-        add(p,btn("تسجيل الدخول",true,this::showLogin),54);gap(p,11);add(p,btn("إنشاء حساب جديد",false,this::showRegister),54);gap(p,11);add(p,btn("الدخول كضيف  •  متابعة بدون حساب",false,()->{guestMode=true;showHome();}),54);gap(p,16);add(p,txt("يمكنك إنشاء حساب لاحقاً لحفظ تقدمك ومزامنة بياناتك",11,MUTED,false),38);gap(p,16);add(p,txt("ASHURIAN STUDIO",10,MUTED,true),24);}
+    private void showWelcome(){base();LinearLayout p=page();gap(p,14);logo(p,220);gap(p,8);add(p,txt(tr("عالمك... لعبتك... وأصدقاؤك","Your world... your game... your friends"),22,Color.WHITE,true),48);add(p,txt(tr("أربع ألعاب، مجتمع واحد، وتجربة ملكية","Four games, one community, one premium experience"),13,MUTED,false),32);gap(p,24);
+        LinearLayout hero=col();hero.setPadding(dp(18),dp(16),dp(18),dp(16));hero.setBackground(shape(Color.rgb(25,24,22),GOLD,22));add(hero,txt(tr("مرحباً بك في HALA MANOPLY","Welcome to HALA MANOPLY"),18,GOLD,true),42);add(hero,txt(tr("ابدأ رحلتك في عالم المنافسة والتواصل","Start your journey of competition and connection"),13,Color.LTGRAY,false),34);add(p,hero,-2);gap(p,24);
+        add(p,btn(tr("تسجيل الدخول","Log in"),true,this::showLogin),54);gap(p,11);add(p,btn(tr("إنشاء حساب جديد","Create a new account"),false,this::showRegister),54);gap(p,11);add(p,btn(tr("الدخول كضيف  •  متابعة بدون حساب","Continue as guest • No account needed"),false,()->{guestMode=true;showHome();}),54);gap(p,16);add(p,txt(tr("يمكنك إنشاء حساب لاحقاً لحفظ تقدمك ومزامنة بياناتك","Create an account later to save and sync your progress"),11,MUTED,false),38);gap(p,16);add(p,txt("ASHURIAN STUDIO",10,MUTED,true),24);}
     private EditText field(String hint,int type){EditText e=new EditText(this);e.setSingleLine(true);e.setTextColor(Color.WHITE);e.setHintTextColor(MUTED);e.setHint(hint);e.setTextSize(14);e.setInputType(type);e.setPadding(dp(16),dp(10),dp(16),dp(10));e.setBackground(shape(PANEL,Color.rgb(57,55,49),14));return e;}
-    private void showLogin(){base();LinearLayout p=page();gap(p,22);logo(p,150);add(p,txt("تسجيل الدخول",24,Color.WHITE,true),50);gap(p,14);add(p,field("البريد الإلكتروني",InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),54);gap(p,10);add(p,field("كلمة المرور",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD),54);gap(p,16);add(p,btn("دخول",true,()->Toast.makeText(this,"ربط تسجيل الدخول الآمن بالخادم ضمن المرحلة التالية",1).show()),54);gap(p,10);add(p,btn("نسيت كلمة المرور؟",false,this::showRecovery),48);gap(p,16);add(p,btn("الدخول كضيف",false,()->{guestMode=true;showHome();}),52);gap(p,10);add(p,btn("رجوع",false,this::showWelcome),48);}
-    private void showRegister(){base();LinearLayout p=page();gap(p,20);logo(p,130);add(p,txt("إنشاء حساب",24,Color.WHITE,true),50);gap(p,14);add(p,field("اسم اللاعب",InputType.TYPE_CLASS_TEXT),54);gap(p,10);add(p,field("البريد الإلكتروني",InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),54);gap(p,10);add(p,field("كلمة المرور",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD),54);gap(p,10);add(p,field("تأكيد كلمة المرور",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD),54);gap(p,16);add(p,btn("إنشاء الحساب",true,()->Toast.makeText(this,"يلزم ربط خدمة الحسابات الخلفية",1).show()),54);gap(p,10);add(p,btn("رجوع",false,this::showWelcome),48);}
-    private void showRecovery(){base();LinearLayout p=page();gap(p,34);add(p,txt("استعادة كلمة المرور",24,Color.WHITE,true),54);gap(p,14);add(p,field("البريد الإلكتروني",InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),54);gap(p,16);add(p,btn("إرسال رابط الاستعادة",true,()->Toast.makeText(this,"تتطلب خدمة البريد الخلفية",1).show()),54);gap(p,12);add(p,btn("رجوع",false,this::showLogin),48);}
+    private void showLogin(){base();LinearLayout p=page();gap(p,22);logo(p,150);add(p,txt(tr("تسجيل الدخول","Log in"),24,Color.WHITE,true),50);gap(p,14);add(p,field(tr("البريد الإلكتروني","Email address"),InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),54);gap(p,10);add(p,field(tr("كلمة المرور","Password"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD),54);gap(p,16);add(p,btn(tr("دخول","Log in"),true,()->Toast.makeText(this,"ربط تسجيل الدخول الآمن بالخادم ضمن المرحلة التالية",1).show()),54);gap(p,10);add(p,btn(tr("نسيت كلمة المرور؟","Forgot password?"),false,this::showRecovery),48);gap(p,16);add(p,btn(tr("الدخول كضيف","Continue as guest"),false,()->{guestMode=true;showHome();}),52);gap(p,10);add(p,btn(tr("رجوع","Back"),false,this::showWelcome),48);}
+    private void showRegister(){base();LinearLayout p=page();gap(p,20);logo(p,130);add(p,txt(tr("إنشاء حساب","Create account"),24,Color.WHITE,true),50);gap(p,14);add(p,field(tr("اسم اللاعب","Player name"),InputType.TYPE_CLASS_TEXT),54);gap(p,10);add(p,field(tr("البريد الإلكتروني","Email address"),InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),54);gap(p,10);add(p,field(tr("كلمة المرور","Password"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD),54);gap(p,10);add(p,field(tr("تأكيد كلمة المرور","Confirm password"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD),54);gap(p,16);add(p,btn("إنشاء الحساب",true,()->Toast.makeText(this,"يلزم ربط خدمة الحسابات الخلفية",1).show()),54);gap(p,10);add(p,btn(tr("رجوع","Back"),false,this::showWelcome),48);}
+    private void showRecovery(){base();LinearLayout p=page();gap(p,34);add(p,txt(tr("استعادة كلمة المرور","Password recovery"),24,Color.WHITE,true),54);gap(p,14);add(p,field(tr("البريد الإلكتروني","Email address"),InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),54);gap(p,16);add(p,btn(tr("إرسال رابط الاستعادة","Send recovery link"),true,()->Toast.makeText(this,"تتطلب خدمة البريد الخلفية",1).show()),54);gap(p,12);add(p,btn(tr("رجوع","Back"),false,this::showLogin),48);}
     private LinearLayout gameTile(String mark,String name,String subtitle,int topColor,boolean featured){
         LinearLayout card=new LinearLayout(this);card.setOrientation(0);card.setGravity(Gravity.CENTER_VERTICAL);
         card.setPadding(dp(16),dp(12),dp(16),dp(12));
@@ -213,7 +224,7 @@ public class MainActivity extends Activity {
         nav.setElevation(dp(10));
 
         // Four destinations: the home tab is the games hub.
-        String[] labels=english?new String[]{"Profile","Messages","Rooms","Home"}:new String[]{"حسابي","الرسائل","الغرف","الرئيسية"};
+        String[] labels=english?new String[]{"Profile","Messages","Rooms","Home"}:new String[]{tr("حسابي","Profile"),tr("الرسائل","Messages"),tr("الغرف","Rooms"),tr("الرئيسية","Home")};
         for(int i=0;i<labels.length;i++){
             final int idx=i;
             boolean active=i==selected;
@@ -334,16 +345,16 @@ public class MainActivity extends Activity {
     }
     private void openNavigation(int index){
         if(index==3){showHome();return;}
-        String[] titles={"حسابي","الرسائل","الغرف"};
-        String[] descriptions={"ملفك الشخصي وإعدادات الحساب","المحادثات الخاصة ورسائل الأصدقاء","الغرف العامة والخاصة والغرف المقترحة"};
+        String[] titles={tr("حسابي","Profile"),tr("الرسائل","Messages"),tr("الغرف","Rooms")};
+        String[] descriptions={tr("ملفك الشخصي وإعدادات الحساب","Your profile and account settings"),tr("المحادثات الخاصة ورسائل الأصدقاء","Private chats and friends’ messages"),tr("الغرف العامة والخاصة والغرف المقترحة","Public, private, and recommended rooms")};
         base();LinearLayout p=page();gap(p,24);
         add(p,txt("HALA MANOPLY",13,GOLD,true),28);gap(p,20);
         add(p,txt(titles[index],27,Color.WHITE,true),52);
         add(p,txt(descriptions[index],13,MUTED,false),42);gap(p,20);
         LinearLayout panel=col();panel.setPadding(dp(18),dp(18),dp(18),dp(18));panel.setBackground(shape(Color.rgb(28,25,20),Color.rgb(111,83,43),20));
-        add(panel,txt(index==0?"ملفك الشخصي":index==1?"رسائلك ومحادثاتك":"الغرف المتاحة",18,GOLD,true),42);
-        add(panel,txt("هذه الواجهة مرتبطة الآن بخيارها الصحيح من الشريط السفلي.",12,Color.LTGRAY,false),72);
-        add(p,panel,-2);gap(p,18);add(p,btn("العودة إلى مركز الألعاب",true,this::showHome),52);
+        add(panel,txt(index==0?tr("ملفك الشخصي","Your profile"):index==1?tr("رسائلك ومحادثاتك","Your messages and conversations"):tr("الغرف المتاحة","Available rooms"),18,GOLD,true),42);
+        add(panel,txt(tr("هذه الواجهة مرتبطة الآن بخيارها الصحيح من الشريط السفلي.","This page is connected to its correct bottom navigation item."),12,Color.LTGRAY,false),72);
+        add(p,panel,-2);gap(p,18);add(p,btn(tr("العودة إلى مركز الألعاب","Back to Game Center"),true,this::showHome),52);
         addBottomNavigation(index);
         animateScreenIn();
     }
@@ -353,14 +364,14 @@ public class MainActivity extends Activity {
         add(p,txt(tr("مركز الألعاب","Game Center"),25,Color.WHITE,true),48);
         add(p,txt(tr("اختَر اللعبة التي تريد الدخول إليها","Choose a game to play"),12,MUTED,false),30);gap(p,12);
         LinearLayout r1=row();
-        r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY","مانوبولي",Color.rgb(218,153,37),()->Toast.makeText(this,"مانوبولي — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY",tr("مانوبولي","Manopoly"),Color.rgb(218,153,37),()->Toast.makeText(this,tr("مانوبولي — واجهة اللعبة قيد التطوير","Manopoly game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         r1.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r1.addView(lobbyTile("Screenshot_20261214-220851~5.jpg","DOMINO","دومينو",Color.rgb(23,151,197),()->Toast.makeText(this,"الدومينو — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(lobbyTile("Screenshot_20261214-220851~5.jpg","DOMINO",tr("دومينو","Domino"),Color.rgb(23,151,197),()->Toast.makeText(this,tr("الدومينو — واجهة اللعبة قيد التطوير","Domino game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         add(p,r1,184);gap(p,10);
         LinearLayout r2=row();
-        r2.addView(lobbyTile("Screenshot_20261214-220851~3.jpg","TABLE","الطاولة",Color.rgb(36,151,76),()->Toast.makeText(this,"الطاولة — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(lobbyTile("Screenshot_20261214-220851~3.jpg","TABLE",tr("الطاولة","Table"),Color.rgb(36,151,76),()->Toast.makeText(this,tr("الطاولة — واجهة اللعبة قيد التطوير","Table game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         r2.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r2.addView(lobbyTile("Screenshot_20261214-220851~2.jpg","CHESS","الشطرنج",Color.rgb(139,82,177),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(lobbyTile("Screenshot_20261214-220851~2.jpg","CHESS",tr("الشطرنج","Chess"),Color.rgb(139,82,177),()->Toast.makeText(this,tr("الشطرنج — واجهة اللعبة قيد التطوير","Chess game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         add(p,r2,184);gap(p,12);
         add(p,txt(tr("أربع ألعاب — منصة واحدة","Four games — one platform"),11,MUTED,false),24);
         addBottomNavigation(3);
@@ -405,17 +416,17 @@ public class MainActivity extends Activity {
     }
     private void showWalletShop(){
         base();LinearLayout p=page();gap(p,28);
-        add(p,txt(tr("المتجر","Store"),25,Color.WHITE,true),48);
-        add(p,txt(tr("شراء الذهب والماس","Buy gold and diamonds"),13,MUTED,false),30);gap(p,18);
+        add(p,txt(tr(tr("المتجر","Store"),"Store"),25,Color.WHITE,true),48);
+        add(p,txt(tr(tr("شراء الذهب والماس","Buy gold and diamonds"),"Buy gold and diamonds"),13,MUTED,false),30);gap(p,18);
         LinearLayout d=col();d.setPadding(dp(16),dp(14),dp(16),dp(14));d.setBackground(shape(Color.rgb(20,29,38),Color.rgb(65,135,190),18));
-        add(d,txt("◆  الماس",19,Color.rgb(105,190,250),true),38);
-        add(d,txt("رصيد الاختبار الحالي: 0",12,Color.WHITE,false),30);
-        add(d,txt("باقات شراء الماس ستُربط ببوابة الدفع لاحقاً.",11,MUTED,false),34);add(p,d,-2);gap(p,14);
+        add(d,txt(tr("◆  الماس","◆  Diamonds"),19,Color.rgb(105,190,250),true),38);
+        add(d,txt(tr("رصيد الاختبار الحالي: 0","Current test balance: 0"),12,Color.WHITE,false),30);
+        add(d,txt(tr("باقات شراء الماس ستُربط ببوابة الدفع لاحقاً.","Diamond packages will be connected to payment later."),11,MUTED,false),34);add(p,d,-2);gap(p,14);
         LinearLayout g=col();g.setPadding(dp(16),dp(14),dp(16),dp(14));g.setBackground(shape(Color.rgb(35,30,20),Color.rgb(145,111,52),18));
-        add(g,txt("●  الذهب",19,GOLD,true),38);
-        add(g,txt("رصيد الاختبار الحالي: 4,300",12,Color.WHITE,false),30);
-        add(g,txt("باقات شراء الذهب ستُربط ببوابة الدفع لاحقاً.",11,MUTED,false),34);add(p,g,-2);gap(p,20);
-        add(p,btn("رجوع إلى الرئيسية",true,this::showHome),52);
+        add(g,txt(tr("●  الذهب","●  Gold"),19,GOLD,true),38);
+        add(g,txt(tr("رصيد الاختبار الحالي: 4,300","Current test balance: 4,300"),12,Color.WHITE,false),30);
+        add(g,txt(tr("باقات شراء الذهب ستُربط ببوابة الدفع لاحقاً.","Gold packages will be connected to payment later."),11,MUTED,false),34);add(p,g,-2);gap(p,20);
+        add(p,btn(tr("رجوع إلى الرئيسية","Back to Home"),true,this::showHome),52);
         animateScreenIn();
     }
     private void showHome(){
@@ -446,19 +457,19 @@ public class MainActivity extends Activity {
         add(hero,txt("ASHURIAN STUDIO  •  SOCIAL GAMES",8,GOLD,true),20);
         add(p,hero,180);breathe(hero,250);gap(p,14);
         add(p,txt(tr("اختر لعبتك","Choose a game"),18,Color.WHITE,true),30);
-        add(p,txt(tr("أربع تجارب — عالم واحد","Four games — one world"),10,MUTED,false),20);gap(p,8);
+        add(p,txt(tr(tr("أربع تجارب — عالم واحد","Four experiences — one world"),"Four games — one world"),10,MUTED,false),20);gap(p,8);
         LinearLayout r1=row();
-        r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY","مانوبولي",Color.rgb(218,153,37),()->Toast.makeText(this,"مانوبولي — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY",tr("مانوبولي","Manopoly"),Color.rgb(218,153,37),()->Toast.makeText(this,tr("مانوبولي — واجهة اللعبة قيد التطوير","Manopoly game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         r1.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r1.addView(lobbyTile("Screenshot_20261214-220851~5.jpg","DOMINO","دومينو",Color.rgb(23,151,197),()->Toast.makeText(this,"الدومينو — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(lobbyTile("Screenshot_20261214-220851~5.jpg","DOMINO",tr("دومينو","Domino"),Color.rgb(23,151,197),()->Toast.makeText(this,tr("الدومينو — واجهة اللعبة قيد التطوير","Domino game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         add(p,r1,184);reveal(r1,100);gap(p,10);
         LinearLayout r2=row();
-        r2.addView(lobbyTile("Screenshot_20261214-220851~3.jpg","TABLE","الطاولة",Color.rgb(36,151,76),()->Toast.makeText(this,"الطاولة — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(lobbyTile("Screenshot_20261214-220851~3.jpg","TABLE",tr("الطاولة","Table"),Color.rgb(36,151,76),()->Toast.makeText(this,tr("الطاولة — واجهة اللعبة قيد التطوير","Table game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         r2.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r2.addView(lobbyTile("Screenshot_20261214-220851~2.jpg","CHESS","الشطرنج",Color.rgb(139,82,177),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(lobbyTile("Screenshot_20261214-220851~2.jpg","CHESS",tr("الشطرنج","Chess"),Color.rgb(139,82,177),()->Toast.makeText(this,tr("الشطرنج — واجهة اللعبة قيد التطوير","Chess game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         add(p,r2,184);reveal(r2,220);gap(p,14);
         addBottomNavigation(3);
-        if(guestMode){gap(p,5);add(p,txt("وضع الضيف • أنشئ حساباً لحفظ تقدمك",9,GOLD,false),20);}
+        if(guestMode){gap(p,5);add(p,txt(tr("وضع الضيف • أنشئ حساباً لحفظ تقدمك","Guest mode • Create an account to save progress"),9,GOLD,false),20);}
         animateScreenIn();
     }
 
