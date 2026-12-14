@@ -429,6 +429,68 @@ public class MainActivity extends Activity {
         add(p,btn(tr("رجوع إلى الرئيسية","Back to Home"),true,this::showHome),52);
         animateScreenIn();
     }
+
+    // Store screen opened by the existing cart icon.
+    private int storeSelectedCategory=0;
+    private final String[] storeCategories={"خلفيات الغرفة","أغلفة النرد","قطع الشطرنج","قطع مانوبولي والطاولة","قطع الدومينو","إطارات الملف الشخصي","خلفيات الملف الشخصي","المعرف الفريد (ID)","مؤثرات الدخول للغرف"};
+    private final String[] storeSymbols={"▧","⚄","♛","◆","▦","◈","▤","ID","✦"};
+    private void showStore(){
+        base(); LinearLayout p=page(); p.setPadding(dp(12),dp(10),dp(12),dp(16));
+        LinearLayout head=row();
+        TextView back=txt("‹",34,Color.rgb(150,239,226),true);
+        head.addView(back,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        back.setOnClickListener(v->{storeSelectedCategory=0;showHome();});
+        LinearLayout titleBox=col();titleBox.setGravity(Gravity.CENTER);
+        add(titleBox,txt(tr("المتجر","STORE"),23,Color.WHITE,true),32);
+        add(titleBox,txt("HALA MANOPLY",9,Color.rgb(111,226,205),true),18);
+        head.addView(titleBox,new LinearLayout.LayoutParams(0,-2,1));
+        head.addView(new View(this),new LinearLayout.LayoutParams(dp(42),1));
+        add(p,head,46);gap(p,10);
+        LinearLayout banner=col();banner.setGravity(Gravity.CENTER);banner.setPadding(dp(12),dp(10),dp(12),dp(10));
+        banner.setBackground(raisedSurface(Color.rgb(13,91,83),Color.rgb(5,43,48),Color.rgb(48,218,193),18));
+        add(banner,txt(tr("مكتبة المقتنيات","COLLECTIBLES LIBRARY"),17,Color.rgb(224,255,248),true),30);
+        add(banner,txt(tr("اختر قسماً لاستعراض المنتجات","Choose a category to explore"),11,Color.rgb(164,229,216),false),23);
+        add(p,banner,60);gap(p,12);
+        if(storeSelectedCategory==0){
+            for(int rowIndex=0;rowIndex<3;rowIndex++){
+                LinearLayout shelf=row();
+                for(int colIndex=0;colIndex<3;colIndex++){
+                    final int index=rowIndex*3+colIndex;
+                    LinearLayout tile=col();tile.setGravity(Gravity.CENTER);tile.setPadding(dp(5),dp(7),dp(5),dp(5));
+                    tile.setBackground(raisedSurface(Color.rgb(12,112,99),Color.rgb(5,48,53),Color.rgb(46,210,190),15));
+                    int[] colors={Color.rgb(255,220,142),Color.rgb(119,231,255),Color.rgb(245,219,166),Color.rgb(255,205,121),Color.rgb(177,232,255),Color.rgb(255,222,157),Color.rgb(132,230,215),Color.rgb(255,220,143),Color.rgb(175,244,235)};
+                    TextView art=txt(storeSymbols[index],36,colors[index],true);
+                    art.setBackground(raisedSurface(Color.rgb(28,142,124),Color.rgb(7,69,69),Color.rgb(91,238,210),13));art.setElevation(dp(7));
+                    add(tile,art,68);gap(tile,5);
+                    TextView name=txt(storeCategories[index],10,Color.WHITE,true);name.setMinHeight(dp(35));add(tile,name,-2);
+                    LinearLayout.LayoutParams tileLp=new LinearLayout.LayoutParams(0,dp(133),1);tileLp.setMargins(dp(3),0,dp(3),0);shelf.addView(tile,tileLp);
+                    tile.setOnClickListener(v->{press3D(v);storeSelectedCategory=index+1;showStore();});
+                }
+                add(p,shelf,138);gap(p,9);
+                LinearLayout rail=new LinearLayout(this);
+                rail.setBackground(raisedSurface(Color.rgb(22,181,153),Color.rgb(5,81,76),Color.rgb(99,245,214),6));rail.setElevation(dp(8));
+                add(p,rail,7);gap(p,12);
+            }
+        }else{
+            int category=storeSelectedCategory-1;
+            add(p,txt(storeCategories[category],19,Color.rgb(229,255,245),true),42);
+            add(p,txt(tr("تُضاف المنتجات والصور والأسعار لاحقاً من لوحة موقعك","Products, images and prices will be managed later from your website"),11,Color.rgb(166,213,202),false),48);
+            for(int r=0;r<3;r++){
+                LinearLayout shelf=row();
+                for(int col=0;col<2;col++){
+                    LinearLayout slot=col();slot.setGravity(Gravity.CENTER);slot.setPadding(dp(6),dp(6),dp(6),dp(6));
+                    slot.setBackground(raisedSurface(Color.rgb(13,91,83),Color.rgb(6,43,49),Color.rgb(47,172,158),14));
+                    add(slot,txt("＋",30,Color.rgb(137,219,204),true),66);
+                    add(slot,txt(tr("مساحة منتج","Product slot"),11,Color.rgb(203,237,225),true),25);
+                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(108),1);lp.setMargins(dp(4),0,dp(4),0);shelf.addView(slot,lp);
+                }
+                add(p,shelf,112);gap(p,8);
+            }
+        }
+        add(p,btn(tr("العودة إلى أقسام المتجر","Back to store categories"),false,()->{storeSelectedCategory=0;showStore();}),48);
+        animateScreenIn();
+    }
+
     private void showHome(){
         base();LinearLayout p=page();p.setPadding(dp(12),dp(8),dp(12),dp(14));
         // Separate compact wallets. Balances are placeholders until server wallet/auth is integrated.
@@ -438,7 +500,7 @@ public class MainActivity extends Activity {
         settings.setOnClickListener(v->showSettingsDialog());
         TextView shop=txt("🛒",17,GOLD,true);
         top.addView(shop,new LinearLayout.LayoutParams(dp(34),dp(38)));
-        shop.setOnClickListener(v->showWalletShop());
+        shop.setOnClickListener(v->showStore());
         LinearLayout diamond=walletPill("0",true);
         LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(0,dp(36),1f);
         dlp.setMargins(dp(3),0,dp(3),0);top.addView(diamond,dlp);
