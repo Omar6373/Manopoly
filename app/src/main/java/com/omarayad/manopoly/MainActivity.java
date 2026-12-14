@@ -268,18 +268,54 @@ public class MainActivity extends Activity {
         return tile;
     }
     private int blend(int c,float f){return Color.rgb((int)(Color.red(c)*f),(int)(Color.green(c)*f),(int)(Color.blue(c)*f));}
+    private LinearLayout walletPill(String amount,boolean diamonds){
+        LinearLayout pill=row();pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setPadding(dp(5),0,dp(7),0);
+        pill.setBackground(shape(Color.rgb(23,25,29),Color.rgb(86,78,62),12));
+        TextView plus=txt("+",16,Color.rgb(18,19,21),true);
+        plus.setBackground(shape(diamonds?Color.rgb(93,174,235):GOLD,0,20));
+        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(23),dp(23));
+        pp.setMargins(0,0,dp(4),0);pill.addView(plus,pp);
+        plus.setOnClickListener(v->showWalletShop());
+        TextView value=txt(amount,11,Color.WHITE,true);
+        pill.addView(value,new LinearLayout.LayoutParams(0,dp(28),1));
+        TextView symbol=txt(diamonds?"◆":"●",diamonds?17:18,diamonds?Color.rgb(91,177,245):GOLD,true);
+        pill.addView(symbol,new LinearLayout.LayoutParams(dp(22),dp(28)));
+        return pill;
+    }
+    private void showWalletShop(){
+        base();LinearLayout p=page();gap(p,28);
+        add(p,txt("المتجر",25,Color.WHITE,true),48);
+        add(p,txt("شراء الذهب والماس",13,MUTED,false),30);gap(p,18);
+        LinearLayout d=col();d.setPadding(dp(16),dp(14),dp(16),dp(14));d.setBackground(shape(Color.rgb(20,29,38),Color.rgb(65,135,190),18));
+        add(d,txt("◆  الماس",19,Color.rgb(105,190,250),true),38);
+        add(d,txt("رصيد الاختبار الحالي: 0",12,Color.WHITE,false),30);
+        add(d,txt("باقات شراء الماس ستُربط ببوابة الدفع لاحقاً.",11,MUTED,false),34);add(p,d,-2);gap(p,14);
+        LinearLayout g=col();g.setPadding(dp(16),dp(14),dp(16),dp(14));g.setBackground(shape(Color.rgb(35,30,20),Color.rgb(145,111,52),18));
+        add(g,txt("●  الذهب",19,GOLD,true),38);
+        add(g,txt("رصيد الاختبار الحالي: 4,300",12,Color.WHITE,false),30);
+        add(g,txt("باقات شراء الذهب ستُربط ببوابة الدفع لاحقاً.",11,MUTED,false),34);add(p,g,-2);gap(p,20);
+        add(p,btn("رجوع إلى الرئيسية",true,this::showHome),52);
+        animateScreenIn();
+    }
     private void showHome(){
         base();LinearLayout p=page();p.setPadding(dp(12),dp(8),dp(12),dp(14));
-        // Compact top status strip, matching the reference screen hierarchy.
-        LinearLayout top=row();top.setPadding(dp(7),dp(4),dp(7),dp(4));
-        TextView settings=txt("⚙",19,Color.WHITE,true);top.addView(settings,new LinearLayout.LayoutParams(dp(34),dp(36)));
-        TextView shop=txt("♜",18,GOLD,true);top.addView(shop,new LinearLayout.LayoutParams(dp(34),dp(36)));
-        TextView plus=txt("+",19,BG,true);plus.setBackground(shape(GOLD,0,20));top.addView(plus,new LinearLayout.LayoutParams(dp(28),dp(28)));
-        TextView coins=txt("◆ 0",11,GOLD,true);top.addView(coins,new LinearLayout.LayoutParams(dp(53),dp(34)));
-        TextView jewel=txt("✦ 0",11,Color.WHITE,true);top.addView(jewel,new LinearLayout.LayoutParams(dp(53),dp(34)));
-        View flex=new View(this);top.addView(flex,new LinearLayout.LayoutParams(0,1,1));
-        TextView search=txt("⌕",22,Color.WHITE,true);top.addView(search,new LinearLayout.LayoutParams(dp(32),dp(36)));
-        TextView avatar=txt(guestMode?"G":"HM",10,Color.WHITE,true);avatar.setBackground(shape(Color.rgb(47,38,25),GOLD,24));top.addView(avatar,new LinearLayout.LayoutParams(dp(34),dp(34)));
+        // Separate compact wallets. Balances are placeholders until server wallet/auth is integrated.
+        LinearLayout top=row();top.setPadding(dp(2),dp(3),dp(2),dp(3));
+        TextView settings=txt("⚙",19,Color.rgb(205,210,218),true);
+        top.addView(settings,new LinearLayout.LayoutParams(dp(34),dp(38)));
+        settings.setOnClickListener(v->openNavigation(0));
+        TextView shop=txt("🛒",17,GOLD,true);
+        top.addView(shop,new LinearLayout.LayoutParams(dp(34),dp(38)));
+        shop.setOnClickListener(v->showWalletShop());
+        LinearLayout diamond=walletPill("0",true);
+        LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(0,dp(36),1f);
+        dlp.setMargins(dp(3),0,dp(3),0);top.addView(diamond,dlp);
+        diamond.setOnClickListener(v->showWalletShop());
+        LinearLayout gold=walletPill("4.3K",false);
+        LinearLayout.LayoutParams glp=new LinearLayout.LayoutParams(0,dp(36),1f);
+        glp.setMargins(dp(3),0,0,0);top.addView(gold,glp);
+        gold.setOnClickListener(v->showWalletShop());
         add(p,top,42);gap(p,12);
         // Main brand panel.
         LinearLayout hero=col();hero.setGravity(Gravity.CENTER);hero.setPadding(dp(12),dp(12),dp(12),dp(12));
