@@ -434,8 +434,40 @@ public class MainActivity extends Activity {
     private int storeSelectedCategory=0;
     private final String[] storeCategories={"خلفيات الغرفة","أغلفة النرد","قطع الشطرنج","قطع مانوبولي والطاولة","قطع الدومينو","إطارات الملف الشخصي","خلفيات الملف الشخصي","المعرف الفريد (ID)","مؤثرات الدخول للغرف"};
     private final String[] storeSymbols={"▧","⚄","♛","◆","▦","◈","▤","ID","✦"};
+
+    private final String[][] storeProductNames={
+        {"ليلة المدينة","الذهبي الملكي","غابة زمردية","سماء المحيط","ليل بنفسجي","الصحراء"},
+        {"نرد ذهبي","نرد زمردي","نرد كريستالي","نرد فضي","نرد لهبي","نرد أزرق"},
+        {"ملك ذهبي","ملكة ذهبية","فارس أسود","فيل عاجي","قلعة ملكية","طقم كلاسيكي"},
+        {"مجموعة مانوبولي","قطع الطاولة الذهبية","رموز المدينة","مجموعة كلاسيكية","قطع زمردية","مجموعة فاخرة"},
+        {"دومينو عاجي","دومينو أسود","دومينو ذهبي","دومينو أزرق","دومينو زمردي","دومينو كلاسيكي"},
+        {"إطار ملكي","إطار زمردي","إطار ناري","إطار كريستالي","إطار كلاسيكي","إطار النخبة"},
+        {"ذهبي داكن","مدينة ليلية","محيط هادئ","رخام أسود","زمرد ملكي","نجوم الليل"},
+        {"ID فضي","ID ذهبي","ID زمردي","ID ملكي","ID نخبوي","ID كلاسيكي"},
+        {"دخول ملكي","دخول برق","دخول زمردي","دخول ناري","دخول كريستالي","دخول النخبة"}
+    };
+    private final String[][] storeProductIcons={
+        {"🌃","👑","🌿","🌊","🌌","🏜️"},
+        {"🎲","🎲","🎲","🎲","🎲","🎲"},
+        {"♚","♛","♞","♝","♜","♟"},
+        {"🏙️","◆","★","♜","✦","♛"},
+        {"⚀","⚁","⚂","⚃","⚄","⚅"},
+        {"◇","◈","✧","💠","❖","♛"},
+        {"🌙","🌃","🌊","◆","🌿","✦"},
+        {"ID","ID","ID","ID","ID","ID"},
+        {"✦","⚡","✧","🔥","💎","♛"}
+    };
+    private final String[] storeCategories={"خلفيات الغرفة","أغلفة النرد","قطع الشطرنج","قطع مانوبولي والطاولة","قطع الدومينو","إطارات الملف الشخصي","خلفيات الملف الشخصي","المعرف الفريد (ID)","مؤثرات الدخول للغرف"};
+    private final String[] storeSymbols={"▧","⚄","♛","◆","▦","◈","▤","ID","✦"};
+    private int storeSelectedCategory=0;
+    private String selectedStoreItem(int category){
+        return getSharedPreferences("hm_store",MODE_PRIVATE).getString("selected_"+category,"");
+    }
+    private void chooseStoreItem(int category,int item){
+        getSharedPreferences("hm_store",MODE_PRIVATE).edit().putString("selected_"+category,String.valueOf(item)).apply();
+    }
     private void showStore(){
-        base(); LinearLayout p=page(); p.setPadding(dp(12),dp(10),dp(12),dp(16));
+        base();LinearLayout p=page();p.setPadding(dp(12),dp(10),dp(12),dp(16));
         LinearLayout head=row();
         TextView back=txt("‹",34,Color.rgb(150,239,226),true);
         head.addView(back,new LinearLayout.LayoutParams(dp(42),dp(42)));
@@ -446,48 +478,68 @@ public class MainActivity extends Activity {
         head.addView(titleBox,new LinearLayout.LayoutParams(0,-2,1));
         head.addView(new View(this),new LinearLayout.LayoutParams(dp(42),1));
         add(p,head,46);gap(p,10);
-        LinearLayout banner=col();banner.setGravity(Gravity.CENTER);banner.setPadding(dp(12),dp(10),dp(12),dp(10));
-        banner.setBackground(raisedSurface(Color.rgb(13,91,83),Color.rgb(5,43,48),Color.rgb(48,218,193),18));
-        add(banner,txt(tr("مكتبة المقتنيات","COLLECTIBLES LIBRARY"),17,Color.rgb(224,255,248),true),30);
-        add(banner,txt(tr("اختر قسماً لاستعراض المنتجات","Choose a category to explore"),11,Color.rgb(164,229,216),false),23);
-        add(p,banner,60);gap(p,12);
         if(storeSelectedCategory==0){
+            LinearLayout banner=col();banner.setGravity(Gravity.CENTER);banner.setPadding(dp(12),dp(10),dp(12),dp(10));
+            banner.setBackground(raisedSurface(Color.rgb(13,91,83),Color.rgb(5,43,48),Color.rgb(48,218,193),18));
+            add(banner,txt(tr("مكتبة المقتنيات","COLLECTIBLES LIBRARY"),17,Color.rgb(224,255,248),true),30);
+            add(banner,txt(tr("تسع فئات — اختر ما تريد تخصيصه","Nine categories — choose what to customize"),11,Color.rgb(164,229,216),false),23);
+            add(p,banner,60);gap(p,14);
             for(int rowIndex=0;rowIndex<3;rowIndex++){
                 LinearLayout shelf=row();
                 for(int colIndex=0;colIndex<3;colIndex++){
                     final int index=rowIndex*3+colIndex;
                     LinearLayout tile=col();tile.setGravity(Gravity.CENTER);tile.setPadding(dp(5),dp(7),dp(5),dp(5));
                     tile.setBackground(raisedSurface(Color.rgb(12,112,99),Color.rgb(5,48,53),Color.rgb(46,210,190),15));
-                    int[] colors={Color.rgb(255,220,142),Color.rgb(119,231,255),Color.rgb(245,219,166),Color.rgb(255,205,121),Color.rgb(177,232,255),Color.rgb(255,222,157),Color.rgb(132,230,215),Color.rgb(255,220,143),Color.rgb(175,244,235)};
-                    TextView art=txt(storeSymbols[index],36,colors[index],true);
+                    TextView art=txt(storeSymbols[index],37,new int[]{Color.rgb(255,220,142),Color.rgb(119,231,255),Color.rgb(245,219,166),Color.rgb(255,205,121),Color.rgb(177,232,255),Color.rgb(255,222,157),Color.rgb(132,230,215),Color.rgb(255,220,143),Color.rgb(175,244,235)}[index],true);
                     art.setBackground(raisedSurface(Color.rgb(28,142,124),Color.rgb(7,69,69),Color.rgb(91,238,210),13));art.setElevation(dp(7));
                     add(tile,art,68);gap(tile,5);
                     TextView name=txt(storeCategories[index],10,Color.WHITE,true);name.setMinHeight(dp(35));add(tile,name,-2);
-                    LinearLayout.LayoutParams tileLp=new LinearLayout.LayoutParams(0,dp(133),1);tileLp.setMargins(dp(3),0,dp(3),0);shelf.addView(tile,tileLp);
+                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(133),1);lp.setMargins(dp(3),0,dp(3),0);shelf.addView(tile,lp);
                     tile.setOnClickListener(v->{press3D(v);storeSelectedCategory=index+1;showStore();});
                 }
-                add(p,shelf,138);gap(p,9);
+                add(p,shelf,138);gap(p,8);
                 LinearLayout rail=new LinearLayout(this);
                 rail.setBackground(raisedSurface(Color.rgb(22,181,153),Color.rgb(5,81,76),Color.rgb(99,245,214),6));rail.setElevation(dp(8));
                 add(p,rail,7);gap(p,12);
             }
         }else{
-            int category=storeSelectedCategory-1;
-            add(p,txt(storeCategories[category],19,Color.rgb(229,255,245),true),42);
-            add(p,txt(tr("تُضاف المنتجات والصور والأسعار لاحقاً من لوحة موقعك","Products, images and prices will be managed later from your website"),11,Color.rgb(166,213,202),false),48);
-            for(int r=0;r<3;r++){
+            final int category=storeSelectedCategory-1;
+            LinearLayout categoryBar=row();categoryBar.setGravity(Gravity.CENTER_VERTICAL);
+            TextView categoryBack=txt("‹",27,Color.rgb(145,238,221),true);
+            categoryBar.addView(categoryBack,new LinearLayout.LayoutParams(dp(38),dp(40)));
+            categoryBack.setOnClickListener(v->{storeSelectedCategory=0;showStore();});
+            TextView categoryName=txt(storeCategories[category],17,Color.WHITE,true);
+            categoryName.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+            categoryBar.addView(categoryName,new LinearLayout.LayoutParams(0,dp(40),1));
+            add(p,categoryBar,42);gap(p,5);
+            add(p,txt(tr("اختر عنصراً لتحديده","Tap an item to select it"),11,Color.rgb(160,205,195),false),25);gap(p,8);
+            String selected=selectedStoreItem(category);
+            for(int r=0;r<2;r++){
                 LinearLayout shelf=row();
-                for(int col=0;col<2;col++){
-                    LinearLayout slot=col();slot.setGravity(Gravity.CENTER);slot.setPadding(dp(6),dp(6),dp(6),dp(6));
-                    slot.setBackground(raisedSurface(Color.rgb(13,91,83),Color.rgb(6,43,49),Color.rgb(47,172,158),14));
-                    add(slot,txt("＋",30,Color.rgb(137,219,204),true),66);
-                    add(slot,txt(tr("مساحة منتج","Product slot"),11,Color.rgb(203,237,225),true),25);
-                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(108),1);lp.setMargins(dp(4),0,dp(4),0);shelf.addView(slot,lp);
+                for(int col=0;col<3;col++){
+                    final int item=r*3+col;
+                    boolean isSelected=selected.equals(String.valueOf(item));
+                    LinearLayout card=col();card.setGravity(Gravity.CENTER);card.setPadding(dp(4),dp(8),dp(4),dp(7));
+                    card.setBackground(raisedSurface(isSelected?Color.rgb(22,116,97):Color.rgb(16,53,53),Color.rgb(5,29,34),isSelected?Color.rgb(105,255,211):Color.rgb(48,135,126),14));
+                    TextView tick=txt(isSelected?"✓":"",13,Color.rgb(5,36,30),true);
+                    tick.setBackground(shape(isSelected?Color.rgb(108,255,208):Color.TRANSPARENT,0,20));
+                    LinearLayout.LayoutParams tickLp=new LinearLayout.LayoutParams(dp(24),dp(24));tickLp.gravity=Gravity.RIGHT;card.addView(tick,tickLp);
+                    TextView icon=txt(storeProductIcons[category][item],30,Color.rgb(222,245,226),true);
+                    icon.setBackground(raisedSurface(Color.rgb(30,104,93),Color.rgb(8,49,51),Color.rgb(74,186,163),12));
+                    add(card,icon,dp(62));gap(card,6);
+                    TextView label=txt(storeProductNames[category][item],10,Color.WHITE,true);label.setMinHeight(dp(32));add(card,label,-2);
+                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(128),1);lp.setMargins(dp(3),0,dp(3),0);shelf.addView(card,lp);
+                    card.setOnClickListener(v->{press3D(v);chooseStoreItem(category,item);showStore();});
                 }
-                add(p,shelf,112);gap(p,8);
+                add(p,shelf,133);gap(p,9);
+            }
+            if(!selected.isEmpty()){
+                int selectedIndex=Integer.parseInt(selected);
+                add(p,txt(tr("تم تحديد: ","Selected: ")+storeProductNames[category][selectedIndex],12,Color.rgb(133,245,210),true),32);
+            }else{
+                add(p,txt(tr("لم يتم اختيار عنصر بعد","No item selected yet"),11,MUTED,false),30);
             }
         }
-        add(p,btn(tr("العودة إلى أقسام المتجر","Back to store categories"),false,()->{storeSelectedCategory=0;showStore();}),48);
         animateScreenIn();
     }
 
