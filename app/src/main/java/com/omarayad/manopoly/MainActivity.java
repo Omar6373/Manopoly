@@ -457,9 +457,6 @@ public class MainActivity extends Activity {
         {"ID","ID","ID","ID","ID","ID"},
         {"✦","⚡","✧","🔥","💎","♛"}
     };
-    private final String[] storeCategories={"خلفيات الغرفة","أغلفة النرد","قطع الشطرنج","قطع مانوبولي والطاولة","قطع الدومينو","إطارات الملف الشخصي","خلفيات الملف الشخصي","المعرف الفريد (ID)","مؤثرات الدخول للغرف"};
-    private final String[] storeSymbols={"▧","⚄","♛","◆","▦","◈","▤","ID","✦"};
-    private int storeSelectedCategory=0;
     private String selectedStoreItem(int category){
         return getSharedPreferences("hm_store",MODE_PRIVATE).getString("selected_"+category,"");
     }
