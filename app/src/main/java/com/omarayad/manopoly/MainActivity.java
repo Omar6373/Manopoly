@@ -279,8 +279,10 @@ public class MainActivity extends Activity {
         plus.setOnClickListener(v->showWalletShop());
         TextView value=txt(amount,11,Color.WHITE,true);
         pill.addView(value,new LinearLayout.LayoutParams(0,dp(28),1));
-        TextView symbol=txt(diamonds?"◆":"●",diamonds?17:18,diamonds?Color.rgb(91,177,245):GOLD,true);
-        pill.addView(symbol,new LinearLayout.LayoutParams(dp(22),dp(28)));
+        ImageView symbol=new ImageView(this);
+        symbol.setImageBitmap(assetBitmap(diamonds?"wallet_diamond.webp":"wallet_gold.webp"));
+        symbol.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        pill.addView(symbol,new LinearLayout.LayoutParams(dp(25),dp(28)));
         return pill;
     }
     private void showWalletShop(){
