@@ -27,56 +27,120 @@ public class MainActivity extends Activity {
     private String tr(String ar,String en){return english?en:ar;}
     private void loadLanguage(){english=getSharedPreferences("hm_settings",MODE_PRIVATE).getBoolean("english",false);}
     private void saveLanguage(boolean value){english=value;getSharedPreferences("hm_settings",MODE_PRIVATE).edit().putBoolean("english",value).apply();}
+    private GradientDrawable raisedSurface(int top,int bottom,int stroke,int radius){
+        GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{top,bottom});
+        d.setCornerRadius(dp(radius));
+        d.setStroke(dp(1),stroke);
+        return d;
+    }
+    private void press3D(View v){
+        v.animate().translationY(dp(2)).scaleX(.985f).scaleY(.985f).setDuration(75)
+            .withEndAction(()->v.animate().translationY(0).scaleX(1f).scaleY(1f).setDuration(130)
+            .setInterpolator(new OvershootInterpolator(1.4f)).start()).start();
+    }
+    private TextView raisedChoice(String label,boolean selected,Runnable action){
+        TextView t=txt(label,15,selected?Color.rgb(48,34,12):Color.WHITE,true);
+        t.setBackground(raisedSurface(selected?Color.rgb(255,222,137):Color.rgb(42,43,43),
+            selected?Color.rgb(211,161,67):Color.rgb(18,19,20),
+            selected?Color.rgb(255,239,190):Color.rgb(103,91,68),16));
+        t.setElevation(dp(selected?7:4));
+        t.setOnClickListener(v->{press3D(v);action.run();});
+        return t;
+    }
     private LinearLayout settingSwitch(String label,String subtitle,boolean initial,java.util.function.Consumer<Boolean> changed){
-        LinearLayout line=row();line.setPadding(dp(10),dp(9),dp(10),dp(9));
-        LinearLayout copy=col();TextView title=txt(label,15,Color.WHITE,true);title.setGravity(english?Gravity.LEFT:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-        TextView sub=txt(subtitle,11,MUTED,false);sub.setGravity(english?Gravity.LEFT:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-        add(copy,title,27);add(copy,sub,23);line.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout line=row();line.setPadding(dp(10),dp(8),dp(10),dp(8));
+        LinearLayout copy=col();
+        TextView title=txt(label,15,Color.WHITE,true);
+        title.setGravity(english?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        TextView sub=txt(subtitle,11,MUTED,false);
+        sub.setGravity(english?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        add(copy,title,25);add(copy,sub,22);
+        line.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
         final boolean[] state={initial};
-        TextView toggle=txt(initial?"✓":"",16,Color.WHITE,true);
-        toggle.setBackground(shape(initial?Color.rgb(34,166,125):Color.rgb(78,91,88),Color.rgb(135,171,154),30));
-        line.addView(toggle,new LinearLayout.LayoutParams(dp(48),dp(30)));
-        toggle.setOnClickListener(v->{state[0]=!state[0];toggle.setText(state[0]?"✓":"");toggle.setBackground(shape(state[0]?Color.rgb(34,166,125):Color.rgb(78,91,88),Color.rgb(135,171,154),30));changed.accept(state[0]);});
+        LinearLayout shell=new LinearLayout(this);shell.setGravity(Gravity.CENTER);
+        shell.setPadding(dp(2),dp(2),dp(2),dp(2));
+        shell.setBackground(raisedSurface(initial?Color.rgb(34,190,145):Color.rgb(91,105,99),
+            initial?Color.rgb(8,105,79):Color.rgb(54,65,60),
+            initial?Color.rgb(145,245,213):Color.rgb(157,174,163),30));
+        shell.setElevation(dp(5));
+        TextView knob=txt(initial?"✓":"",17,initial?Color.rgb(8,111,79):Color.rgb(85,96,89),true);
+        knob.setBackground(raisedSurface(Color.rgb(255,255,248),Color.rgb(214,221,211),
+            Color.WHITE,24));
+        knob.setElevation(dp(5));
+        LinearLayout.LayoutParams knobLp=new LinearLayout.LayoutParams(dp(25),dp(25));
+        knobLp.gravity=initial?Gravity.RIGHT|Gravity.CENTER_VERTICAL:Gravity.LEFT|Gravity.CENTER_VERTICAL;
+        shell.addView(knob,knobLp);
+        LinearLayout.LayoutParams switchLp=new LinearLayout.LayoutParams(dp(52),dp(32));
+        switchLp.gravity=Gravity.CENTER_VERTICAL;
+        line.addView(shell,switchLp);
+        shell.setOnClickListener(v->{
+            state[0]=!state[0];
+            knob.setText(state[0]?"✓":"");
+            shell.setBackground(raisedSurface(state[0]?Color.rgb(34,190,145):Color.rgb(91,105,99),
+                state[0]?Color.rgb(8,105,79):Color.rgb(54,65,60),
+                state[0]?Color.rgb(145,245,213):Color.rgb(157,174,163),30));
+            LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)knob.getLayoutParams();
+            lp.gravity=state[0]?Gravity.RIGHT|Gravity.CENTER_VERTICAL:Gravity.LEFT|Gravity.CENTER_VERTICAL;
+            knob.setLayoutParams(lp);
+            press3D(shell);
+            changed.accept(state[0]);
+        });
         return line;
     }
     private void showSettingsDialog(){
-        LinearLayout panel=col();panel.setPadding(dp(18),dp(16),dp(18),dp(16));
-        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(28,92,75),Color.rgb(19,49,44),Color.rgb(25,35,32)});
+        showSettingsDialog("privacy");
+    }
+    private void showSettingsDialog(String selectedTab){
+        final String[] active={selectedTab};
+        LinearLayout panel=col();panel.setPadding(dp(18),dp(15),dp(18),dp(15));
+        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{Color.rgb(28,92,75),Color.rgb(19,49,44),Color.rgb(25,35,32)});
         bg.setCornerRadius(dp(26));bg.setStroke(dp(1),Color.rgb(91,205,166));panel.setBackground(bg);
-        TextView heading=txt(tr("الإعدادات","Settings")+"  ⚙",23,Color.rgb(255,224,157),true);add(panel,heading,48);
-        LinearLayout shortcuts=row();
-        TextView account=btn(tr("الحساب","Account"),false,()->Toast.makeText(this,tr("إعدادات الحساب قريباً","Account settings coming soon"),0).show());
-        TextView privacy=btn(tr("الخصوصية","Privacy"),true,()->showPrivacyDialog());
-        shortcuts.addView(account,new LinearLayout.LayoutParams(0,dp(48),1));shortcuts.addView(new View(this),new LinearLayout.LayoutParams(dp(8),1));shortcuts.addView(privacy,new LinearLayout.LayoutParams(0,dp(48),1));add(panel,shortcuts,52);gap(panel,8);
-        add(panel,settingSwitch(tr("المؤثرات الصوتية","Sound effects"),tr("تشغيل أصوات التفاعل","Play interaction sounds"),true,v->{}),60);
-        add(panel,settingSwitch(tr("موسيقى اللعبة","Game music"),tr("تشغيل الموسيقى داخل اللعبة","Play in-game music"),false,v->{}),60);
-        add(panel,settingSwitch(tr("الإشعارات","Notifications"),tr("تنبيهات الدعوات والأصدقاء","Invites and friends alerts"),true,v->{}),60);
-        TextView languageTitle=txt(tr("لغة التطبيق","App language"),15,Color.WHITE,true);languageTitle.setGravity(english?Gravity.LEFT:Gravity.RIGHT|Gravity.CENTER_VERTICAL);add(panel,languageTitle,34);
+        TextView heading=txt(tr("الإعدادات  ⚙","Settings  ⚙"),23,Color.rgb(255,224,157),true);
+        add(panel,heading,46);
+        LinearLayout tabs=row();
+        TextView privacy=raisedChoice(tr("الخصوصية","Privacy"),active[0].equals("privacy"),()->showSettingsDialog("privacy"));
+        TextView account=raisedChoice(tr("الحساب","Account"),active[0].equals("account"),()->showSettingsDialog("account"));
+        LinearLayout.LayoutParams tabLp=new LinearLayout.LayoutParams(0,dp(48),1);
+        tabs.addView(privacy,tabLp);
+        View tabGap=new View(this);tabs.addView(tabGap,new LinearLayout.LayoutParams(dp(8),1));
+        TextView accountBtn=account;tabs.addView(accountBtn,new LinearLayout.LayoutParams(0,dp(48),1));
+        add(panel,tabs,52);gap(panel,7);
+        if(active[0].equals("privacy")){
+            add(panel,settingSwitch(tr("المؤثرات الصوتية","Sound effects"),tr("تشغيل أصوات التفاعل","Play interaction sounds"),true,v->{}),58);
+            add(panel,settingSwitch(tr("موسيقى اللعبة","Game music"),tr("تشغيل الموسيقى داخل اللعبة","Play in-game music"),false,v->{}),58);
+            add(panel,settingSwitch(tr("الإشعارات","Notifications"),tr("تنبيهات الدعوات والأصدقاء","Invites and friends alerts"),true,v->{}),58);
+        }else{
+            add(panel,settingSwitch(tr("إظهار حالة الاتصال","Show online status"),tr("السماح للأصدقاء بمعرفة أنك متصل","Let friends see when you're online"),true,v->{}),58);
+            add(panel,settingSwitch(tr("استقبال دعوات اللعب","Receive game invites"),tr("السماح بدعوتك إلى الغرف والمباريات","Allow invitations to rooms and matches"),true,v->{}),58);
+            add(panel,settingSwitch(tr("طلبات الصداقة","Friend requests"),tr("السماح للاعبين بإرسال طلبات صداقة","Allow players to send friend requests"),true,v->{}),58);
+            add(panel,settingSwitch(tr("ظهور الملف الشخصي","Profile visibility"),tr("السماح للآخرين بمشاهدة ملفك","Allow others to view your profile"),true,v->{}),58);
+            add(panel,settingSwitch(tr("السماح بمشاهدة اللعب","Allow spectating"),tr("السماح للأصدقاء بمشاهدة مبارياتك","Allow friends to spectate your games"),false,v->{}),58);
+        }
+        TextView languageTitle=txt(tr("لغة التطبيق","App language"),15,Color.WHITE,true);
+        languageTitle.setGravity(english?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        add(panel,languageTitle,34);
         LinearLayout langs=row();
-        TextView ar=btn("العربية",!english,()->{saveLanguage(false);if(activeDialog!=null)activeDialog.dismiss();showHome();showSettingsDialog();});
-        TextView en=btn("English",english,()->{saveLanguage(true);if(activeDialog!=null)activeDialog.dismiss();showHome();showSettingsDialog();});
-        langs.addView(ar,new LinearLayout.LayoutParams(0,dp(46),1));langs.addView(new View(this),new LinearLayout.LayoutParams(dp(8),1));langs.addView(en,new LinearLayout.LayoutParams(0,dp(46),1));add(panel,langs,50);
+        TextView ar=raisedChoice("العربية",!english,()->changeSettingsLanguage(false,active[0]));
+        TextView en=raisedChoice("English",english,()->changeSettingsLanguage(true,active[0]));
+        langs.addView(ar,new LinearLayout.LayoutParams(0,dp(46),1));
+        langs.addView(new View(this),new LinearLayout.LayoutParams(dp(8),1));
+        langs.addView(en,new LinearLayout.LayoutParams(0,dp(46),1));
+        add(panel,langs,50);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.addView(panel);
         android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(scroll).create();
-        dialog.getWindow();
-        panel.setMinimumWidth(getResources().getDisplayMetrics().widthPixels-dp(32));
-        activeDialog=dialog;dialog.setOnDismissListener(d->{});dialog.show();
-        if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels-dp(24),-2);}
+        activeDialog=dialog;dialog.show();
+        if(dialog.getWindow()!=null){
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels-dp(24),-2);
+        }
     }
-    private void showPrivacyDialog(){
-        LinearLayout panel=col();panel.setPadding(dp(18),dp(16),dp(18),dp(16));
-        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(34,104,83),Color.rgb(17,46,42),Color.rgb(28,39,36)});
-        bg.setCornerRadius(dp(25));bg.setStroke(dp(1),Color.rgb(91,205,166));panel.setBackground(bg);
-        add(panel,txt(tr("إعدادات الخصوصية","Privacy settings"),22,Color.rgb(255,224,157),true),48);
-        add(panel,settingSwitch(tr("إظهار حالة الاتصال","Show online status"),tr("السماح للأصدقاء بمعرفة أنك متصل","Let friends see when you're online"),true,v->{}),65);
-        add(panel,settingSwitch(tr("استقبال دعوات اللعب","Receive game invites"),tr("السماح بدعوتك إلى الغرف والمباريات","Allow invitations to rooms and matches"),true,v->{}),65);
-        add(panel,settingSwitch(tr("طلبات الصداقة","Friend requests"),tr("السماح للاعبين بإرسال طلبات صداقة","Allow players to send friend requests"),true,v->{}),65);
-        add(panel,settingSwitch(tr("ظهور الملف الشخصي","Profile visibility"),tr("السماح للآخرين بمشاهدة ملفك","Allow others to view your profile"),true,v->{}),65);
-        add(panel,settingSwitch(tr("السماح بمشاهدة اللعب","Allow spectating"),tr("السماح للأصدقاء بمشاهدة مبارياتك","Allow friends to spectate your games"),false,v->{}),65);
-        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(panel).setPositiveButton(tr("تم","Done"),(d,w)->{}).create();
-        activeDialog=dialog;dialog.show();if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels-dp(24),-2);}
+    private void changeSettingsLanguage(boolean value,String tab){
+        saveLanguage(value);
+        if(activeDialog!=null)activeDialog.dismiss();
+        showHome();
+        showSettingsDialog(tab);
     }
-
     private void breathe(View v,long delay){
         ObjectAnimator a=ObjectAnimator.ofPropertyValuesHolder(v,
             PropertyValuesHolder.ofFloat(View.SCALE_X,1f,1.018f),
