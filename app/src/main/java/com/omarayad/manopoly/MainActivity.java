@@ -430,110 +430,71 @@ public class MainActivity extends Activity {
         animateScreenIn();
     }
 
-    // Store screen opened by the existing cart icon.
+    // Premium empty store: categories are ready, product inventory will be supplied later.
     private int storeSelectedCategory=0;
     private final String[] storeCategories={"خلفيات الغرفة","أغلفة النرد","قطع الشطرنج","قطع مانوبولي والطاولة","قطع الدومينو","إطارات الملف الشخصي","خلفيات الملف الشخصي","المعرف الفريد (ID)","مؤثرات الدخول للغرف"};
-    private final String[] storeSymbols={"▧","⚄","♛","◆","▦","◈","▤","ID","✦"};
 
-    private final String[][] storeProductNames={
-        {"ليلة المدينة","الذهبي الملكي","غابة زمردية","سماء المحيط","ليل بنفسجي","الصحراء"},
-        {"نرد ذهبي","نرد زمردي","نرد كريستالي","نرد فضي","نرد لهبي","نرد أزرق"},
-        {"ملك ذهبي","ملكة ذهبية","فارس أسود","فيل عاجي","قلعة ملكية","طقم كلاسيكي"},
-        {"مجموعة مانوبولي","قطع الطاولة الذهبية","رموز المدينة","مجموعة كلاسيكية","قطع زمردية","مجموعة فاخرة"},
-        {"دومينو عاجي","دومينو أسود","دومينو ذهبي","دومينو أزرق","دومينو زمردي","دومينو كلاسيكي"},
-        {"إطار ملكي","إطار زمردي","إطار ناري","إطار كريستالي","إطار كلاسيكي","إطار النخبة"},
-        {"ذهبي داكن","مدينة ليلية","محيط هادئ","رخام أسود","زمرد ملكي","نجوم الليل"},
-        {"ID فضي","ID ذهبي","ID زمردي","ID ملكي","ID نخبوي","ID كلاسيكي"},
-        {"دخول ملكي","دخول برق","دخول زمردي","دخول ناري","دخول كريستالي","دخول النخبة"}
-    };
-    private final String[][] storeProductIcons={
-        {"🌃","👑","🌿","🌊","🌌","🏜️"},
-        {"🎲","🎲","🎲","🎲","🎲","🎲"},
-        {"♚","♛","♞","♝","♜","♟"},
-        {"🏙️","◆","★","♜","✦","♛"},
-        {"⚀","⚁","⚂","⚃","⚄","⚅"},
-        {"◇","◈","✧","💠","❖","♛"},
-        {"🌙","🌃","🌊","◆","🌿","✦"},
-        {"ID","ID","ID","ID","ID","ID"},
-        {"✦","⚡","✧","🔥","💎","♛"}
-    };
-    private String selectedStoreItem(int category){
-        return getSharedPreferences("hm_store",MODE_PRIVATE).getString("selected_"+category,"");
-    }
-    private void chooseStoreItem(int category,int item){
-        getSharedPreferences("hm_store",MODE_PRIVATE).edit().putString("selected_"+category,String.valueOf(item)).apply();
-    }
     private void showStore(){
-        base();LinearLayout p=page();p.setPadding(dp(12),dp(10),dp(12),dp(16));
-        LinearLayout head=row();
-        TextView back=txt("‹",34,Color.rgb(150,239,226),true);
-        head.addView(back,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        base();
+        LinearLayout p=page();
+        p.setPadding(dp(16),dp(12),dp(16),dp(18));
+        LinearLayout header=row();
+        TextView back=txt("‹",34,GOLD,true);
+        header.addView(back,new LinearLayout.LayoutParams(dp(42),dp(46)));
         back.setOnClickListener(v->{storeSelectedCategory=0;showHome();});
-        LinearLayout titleBox=col();titleBox.setGravity(Gravity.CENTER);
-        add(titleBox,txt(tr("المتجر","STORE"),23,Color.WHITE,true),32);
-        add(titleBox,txt("HALA MANOPLY",9,Color.rgb(111,226,205),true),18);
-        head.addView(titleBox,new LinearLayout.LayoutParams(0,-2,1));
-        head.addView(new View(this),new LinearLayout.LayoutParams(dp(42),1));
-        add(p,head,46);gap(p,10);
+        LinearLayout heading=col();heading.setGravity(Gravity.CENTER);
+        add(heading,txt(tr("المتجر","STORE"),23,Color.WHITE,true),31);
+        add(heading,txt("HALA  /  COLLECTIONS",9,GOLD,true),19);
+        header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
+        header.addView(new View(this),new LinearLayout.LayoutParams(dp(42),1));
+        add(p,header,48);gap(p,16);
+
+        LinearLayout intro=col();
+        intro.setPadding(dp(17),dp(15),dp(17),dp(15));
+        intro.setBackground(raisedSurface(Color.rgb(30,30,30),Color.rgb(13,14,15),Color.rgb(106,84,48),18));
+        add(intro,txt(tr("مجموعتك تبدأ من هنا","YOUR COLLECTION STARTS HERE"),10,GOLD,true),22);
+        add(intro,txt(tr("اختر الفئة التي تريد تخصيصها","Choose a category to customize"),14,Color.WHITE,true),29);
+        add(p,intro,-2);gap(p,17);
+
         if(storeSelectedCategory==0){
-            LinearLayout banner=col();banner.setGravity(Gravity.CENTER);banner.setPadding(dp(12),dp(10),dp(12),dp(10));
-            banner.setBackground(raisedSurface(Color.rgb(13,91,83),Color.rgb(5,43,48),Color.rgb(48,218,193),18));
-            add(banner,txt(tr("مكتبة المقتنيات","COLLECTIBLES LIBRARY"),17,Color.rgb(224,255,248),true),30);
-            add(banner,txt(tr("تسع فئات — اختر ما تريد تخصيصه","Nine categories — choose what to customize"),11,Color.rgb(164,229,216),false),23);
-            add(p,banner,60);gap(p,14);
-            for(int rowIndex=0;rowIndex<3;rowIndex++){
-                LinearLayout shelf=row();
-                for(int colIndex=0;colIndex<3;colIndex++){
-                    final int index=rowIndex*3+colIndex;
-                    LinearLayout tile=col();tile.setGravity(Gravity.CENTER);tile.setPadding(dp(5),dp(7),dp(5),dp(5));
-                    tile.setBackground(raisedSurface(Color.rgb(12,112,99),Color.rgb(5,48,53),Color.rgb(46,210,190),15));
-                    StoreCategoryArt art=new StoreCategoryArt(this,index,0);art.setElevation(dp(7));
-                    add(tile,art,68);gap(tile,5);
-                    TextView name=txt(storeCategories[index],10,Color.WHITE,true);name.setMinHeight(dp(35));add(tile,name,-2);
-                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(133),1);lp.setMargins(dp(3),0,dp(3),0);shelf.addView(tile,lp);
-                    tile.setOnClickListener(v->{press3D(v);storeSelectedCategory=index+1;showStore();});
-                }
-                add(p,shelf,138);gap(p,8);
-                LinearLayout rail=new LinearLayout(this);
-                rail.setBackground(raisedSurface(Color.rgb(22,181,153),Color.rgb(5,81,76),Color.rgb(99,245,214),6));rail.setElevation(dp(8));
-                add(p,rail,7);gap(p,12);
+            for(int i=0;i<storeCategories.length;i++){
+                final int index=i;
+                LinearLayout item=row();item.setGravity(Gravity.CENTER_VERTICAL);
+                item.setPadding(dp(14),dp(8),dp(14),dp(8));
+                item.setBackground(raisedSurface(Color.rgb(29,28,25),Color.rgb(15,16,17),Color.rgb(83,69,48),15));
+                TextView number=txt(String.format(java.util.Locale.US,"%02d",i+1),12,GOLD,true);
+                number.setBackground(shape(Color.rgb(43,36,25),Color.rgb(113,87,46),10));
+                item.addView(number,new LinearLayout.LayoutParams(dp(42),dp(42)));
+                LinearLayout copy=col();copy.setGravity(Gravity.CENTER_VERTICAL);
+                TextView name=txt(storeCategories[i],14,Color.WHITE,true);
+                name.setGravity(english?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+                add(copy,name,26);
+                TextView status=txt(tr("قريباً","COMING SOON"),8,MUTED,true);
+                status.setGravity(english?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+                add(copy,status,17);
+                LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,-2,1);
+                cp.setMargins(dp(12),0,dp(8),0);item.addView(copy,cp);
+                item.addView(txt("›",24,GOLD,true),new LinearLayout.LayoutParams(dp(22),dp(36)));
+                add(p,item,62);gap(p,8);
+                item.setOnClickListener(v->{press3D(v);storeSelectedCategory=index+1;showStore();});
             }
         }else{
-            final int category=storeSelectedCategory-1;
-            LinearLayout categoryBar=row();categoryBar.setGravity(Gravity.CENTER_VERTICAL);
-            TextView categoryBack=txt("‹",27,Color.rgb(145,238,221),true);
-            categoryBar.addView(categoryBack,new LinearLayout.LayoutParams(dp(38),dp(40)));
-            categoryBack.setOnClickListener(v->{storeSelectedCategory=0;showStore();});
-            TextView categoryName=txt(storeCategories[category],17,Color.WHITE,true);
-            categoryName.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-            categoryBar.addView(categoryName,new LinearLayout.LayoutParams(0,dp(40),1));
-            add(p,categoryBar,42);gap(p,5);
-            add(p,txt(tr("اختر عنصراً لتحديده","Tap an item to select it"),11,Color.rgb(160,205,195),false),25);gap(p,8);
-            String selected=selectedStoreItem(category);
-            for(int r=0;r<2;r++){
-                LinearLayout shelf=row();
-                for(int col=0;col<3;col++){
-                    final int item=r*3+col;
-                    boolean isSelected=selected.equals(String.valueOf(item));
-                    LinearLayout card=col();card.setGravity(Gravity.CENTER);card.setPadding(dp(4),dp(8),dp(4),dp(7));
-                    card.setBackground(raisedSurface(isSelected?Color.rgb(22,116,97):Color.rgb(16,53,53),Color.rgb(5,29,34),isSelected?Color.rgb(105,255,211):Color.rgb(48,135,126),14));
-                    TextView tick=txt(isSelected?"✓":"",13,Color.rgb(5,36,30),true);
-                    tick.setBackground(shape(isSelected?Color.rgb(108,255,208):Color.TRANSPARENT,0,20));
-                    LinearLayout.LayoutParams tickLp=new LinearLayout.LayoutParams(dp(24),dp(24));tickLp.gravity=Gravity.RIGHT;card.addView(tick,tickLp);
-                    StoreCategoryArt icon=new StoreCategoryArt(this,category,item+1);icon.setElevation(dp(5));
-                    add(card,icon,62);gap(card,6);
-                    TextView label=txt(storeProductNames[category][item],10,Color.WHITE,true);label.setMinHeight(dp(32));add(card,label,-2);
-                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(128),1);lp.setMargins(dp(3),0,dp(3),0);shelf.addView(card,lp);
-                    card.setOnClickListener(v->{press3D(v);chooseStoreItem(category,item);showStore();});
-                }
-                add(p,shelf,133);gap(p,9);
-            }
-            if(!selected.isEmpty()){
-                int selectedIndex=Integer.parseInt(selected);
-                add(p,txt(tr("تم تحديد: ","Selected: ")+storeProductNames[category][selectedIndex],12,Color.rgb(133,245,210),true),32);
-            }else{
-                add(p,txt(tr("لم يتم اختيار عنصر بعد","No item selected yet"),11,MUTED,false),30);
-            }
+            int category=storeSelectedCategory-1;
+            LinearLayout categoryHeader=row();categoryHeader.setGravity(Gravity.CENTER_VERTICAL);
+            TextView catBack=txt("‹",27,GOLD,true);
+            categoryHeader.addView(catBack,new LinearLayout.LayoutParams(dp(38),dp(42)));
+            catBack.setOnClickListener(v->{storeSelectedCategory=0;showStore();});
+            TextView categoryName=txt(storeCategories[category],16,Color.WHITE,true);
+            categoryName.setGravity(english?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+            categoryHeader.addView(categoryName,new LinearLayout.LayoutParams(0,dp(42),1));
+            add(p,categoryHeader,44);gap(p,12);
+            LinearLayout empty=col();empty.setGravity(Gravity.CENTER);
+            empty.setPadding(dp(20),dp(35),dp(20),dp(35));
+            empty.setBackground(raisedSurface(Color.rgb(25,24,22),Color.rgb(13,14,15),Color.rgb(94,75,46),20));
+            add(empty,txt("—",38,GOLD,true),64);gap(empty,8);
+            add(empty,txt(tr("لا توجد منتجات حالياً","NO PRODUCTS YET"),12,Color.WHITE,true),28);
+            add(empty,txt(tr("ستظهر المنتجات هنا بعد إضافتها إلى المتجر","Products will appear here when they are added to the store"),11,MUTED,false),42);
+            add(p,empty,-2);
         }
         animateScreenIn();
     }
@@ -591,49 +552,5 @@ public class MainActivity extends Activity {
             .setInterpolator(new OvershootInterpolator(.85f)).start();
     }
 
-    private class StoreCategoryArt extends View {
-        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final int category,variant;
-        StoreCategoryArt(Activity context,int category,int variant){super(context);this.category=category;this.variant=variant;}
-        private void fill(Canvas c,int color){paint.setColor(color);paint.setStyle(Paint.Style.FILL);paint.setShader(null);}
-        private void rect(Canvas c,float l,float t,float r,float b,float radius,int color){fill(c,color);c.drawRoundRect(new android.graphics.RectF(l,t,r,b),radius,radius,paint);}
-        private void grad(Canvas c,float l,float t,float r,float b,float radius,int a,int z){paint.setStyle(Paint.Style.FILL);paint.setShader(new android.graphics.LinearGradient(l,t,r,b,a,z,android.graphics.Shader.TileMode.CLAMP));c.drawRoundRect(new android.graphics.RectF(l,t,r,b),radius,radius,paint);paint.setShader(null);}
-        private void oval(Canvas c,float l,float t,float r,float b,int color){fill(c,color);c.drawOval(new android.graphics.RectF(l,t,r,b),paint);}
-        private void stroke(Canvas c,float l,float t,float r,float b,int color,float width){paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(width);paint.setColor(color);c.drawRoundRect(new android.graphics.RectF(l,t,r,b),9,9,paint);paint.setStyle(Paint.Style.FILL);}
-        @Override protected void onDraw(Canvas c){
-            super.onDraw(c);float w=getWidth(),h=getHeight();c.save();c.scale(w/100f,h/100f);
-            int mint=Color.rgb(111,244,211),gold=Color.rgb(255,218,145),dark=Color.rgb(8,43,47),cyan=Color.rgb(103,221,244);
-            paint.setColor(Color.argb(55,50,255,207));paint.setMaskFilter(new android.graphics.BlurMaskFilter(9,android.graphics.BlurMaskFilter.Blur.NORMAL));c.drawOval(new android.graphics.RectF(13,76,87,94),paint);paint.setMaskFilter(null);
-            grad(c,12,75,88,88,7,Color.rgb(57,225,188),Color.rgb(5,82,80));oval(c,12,82,88,92,Color.rgb(5,48,52));
-            switch(category){
-                case 0: case 6:
-                    grad(c,22,9,78,74,8,Color.rgb(35,140,126),Color.rgb(5,38,49));rect(c,30,18,70,67,4,Color.rgb(7,45,53));
-                    if(category==0){grad(c,35,24,65,57,3,Color.rgb(52,155,151),Color.rgb(12,70,81));stroke(c,35,24,65,57,mint,2);rect(c,42,59,58,68,2,gold);}
-                    else{oval(c,31,29,69,62,Color.rgb(14,106,92));oval(c,41,17,61,47,Color.rgb(53,174,147));oval(c,49,12,58,23,gold);}break;
-                case 1:
-                    android.graphics.Path top=new android.graphics.Path();top.moveTo(50,10);top.lineTo(81,27);top.lineTo(50,44);top.lineTo(19,27);top.close();grad(c,19,10,81,44,2,Color.rgb(231,255,245),Color.rgb(91,206,186));c.drawPath(top,paint);
-                    android.graphics.Path left=new android.graphics.Path();left.moveTo(19,27);left.lineTo(50,44);left.lineTo(50,79);left.lineTo(19,61);left.close();fill(c,Color.rgb(30,151,133));c.drawPath(left,paint);
-                    android.graphics.Path right=new android.graphics.Path();right.moveTo(81,27);right.lineTo(50,44);right.lineTo(50,79);right.lineTo(81,61);right.close();fill(c,Color.rgb(8,91,91));c.drawPath(right,paint);
-                    oval(c,41,21,47,27,dark);oval(c,56,30,62,36,dark);oval(c,30,47,36,53,Color.WHITE);oval(c,44,56,50,62,Color.WHITE);oval(c,62,46,68,52,Color.WHITE);break;
-                case 2:
-                    oval(c,24,69,76,82,gold);grad(c,34,61,66,73,5,Color.rgb(255,239,184),Color.rgb(163,102,37));rect(c,43,34,57,65,6,Color.rgb(255,224,151));oval(c,36,27,64,42,Color.rgb(248,205,119));
-                    android.graphics.Path crown=new android.graphics.Path();crown.moveTo(33,35);crown.lineTo(29,15);crown.lineTo(43,26);crown.lineTo(50,9);crown.lineTo(57,26);crown.lineTo(71,15);crown.lineTo(67,35);crown.close();fill(c,gold);c.drawPath(crown,paint);break;
-                case 3:
-                    grad(c,26,16,74,73,9,Color.rgb(255,228,155),Color.rgb(138,82,30));rect(c,34,24,66,66,6,Color.rgb(19,89,77));stroke(c,34,24,66,66,gold,2);
-                    oval(c,43,8,57,24,mint);rect(c,40,35,60,39,2,gold);rect(c,40,45,60,49,2,gold);rect(c,40,55,55,59,2,gold);break;
-                case 4:
-                    grad(c,27,10,73,76,9,Color.rgb(255,249,223),Color.rgb(153,171,162));rect(c,31,15,69,71,7,Color.rgb(239,232,211));stroke(c,31,15,69,71,gold,2);
-                    int[][] dots={{38,24},{62,24},{50,43},{38,62},{62,62}};for(int[] d:dots)oval(c,d[0]-3,d[1]-3,d[0]+3,d[1]+3,Color.rgb(28,62,58));break;
-                case 5:
-                    oval(c,17,7,83,75,gold);oval(c,22,12,78,69,Color.rgb(12,68,63));oval(c,29,19,71,62,Color.rgb(96,180,156));oval(c,41,25,59,44,Color.rgb(245,205,154));rect(c,34,44,66,66,15,Color.rgb(22,66,67));break;
-                case 7:
-                    grad(c,16,22,84,68,8,Color.rgb(230,255,240),Color.rgb(94,173,149));stroke(c,16,22,84,68,gold,2);rect(c,24,29,44,61,5,Color.rgb(16,91,81));oval(c,29,34,39,45,gold);rect(c,28,47,40,57,4,mint);rect(c,51,35,75,39,2,Color.rgb(20,83,74));rect(c,51,45,71,49,2,Color.rgb(20,83,74));rect(c,51,55,67,59,2,Color.rgb(20,83,74));break;
-                case 8:
-                    for(int i=0;i<3;i++){paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(4-i);paint.setColor(i==0?gold:i==1?mint:cyan);c.drawOval(new android.graphics.RectF(23+i*5,8+i*5,77-i*5,74-i*5),paint);}paint.setStyle(Paint.Style.FILL);
-                    android.graphics.Path spark=new android.graphics.Path();spark.moveTo(50,15);spark.lineTo(57,39);spark.lineTo(76,47);spark.lineTo(56,54);spark.lineTo(50,76);spark.lineTo(43,54);spark.lineTo(24,47);spark.lineTo(44,39);spark.close();grad(c,24,15,76,76,2,gold,mint);c.drawPath(spark,paint);break;
-            }
-            if(variant>0){int accent=new int[]{gold,mint,cyan,Color.rgb(255,160,105),Color.rgb(194,173,255),Color.rgb(255,238,185)}[(variant-1)%6];oval(c,72,8,84,20,accent);oval(c,76,12,80,16,Color.WHITE);}
-            c.restore();
-        }
-    }
+
 }
