@@ -27,7 +27,7 @@ public class MainActivity extends Activity {
     private String tr(String ar,String en){return english?en:ar;}
     private void loadLanguage(){english=getSharedPreferences("hm_settings",MODE_PRIVATE).getBoolean("english",false);}
     private void saveLanguage(boolean value){english=value;getSharedPreferences("hm_settings",MODE_PRIVATE).edit().putBoolean("english",value).apply();}
-    private TextView settingSwitch(String label,String subtitle,boolean initial,java.util.function.Consumer<Boolean> changed){
+    private LinearLayout settingSwitch(String label,String subtitle,boolean initial,java.util.function.Consumer<Boolean> changed){
         LinearLayout line=row();line.setPadding(dp(10),dp(9),dp(10),dp(9));
         LinearLayout copy=col();TextView title=txt(label,15,Color.WHITE,true);title.setGravity(english?Gravity.LEFT:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
         TextView sub=txt(subtitle,11,MUTED,false);sub.setGravity(english?Gravity.LEFT:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
