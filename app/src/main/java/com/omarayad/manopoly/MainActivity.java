@@ -22,7 +22,7 @@ import java.io.InputStream;
 
 public class MainActivity extends Activity {
     private final int BG=Color.rgb(8,9,11), PANEL=Color.rgb(20,21,24), GOLD=Color.rgb(220,181,94), MUTED=Color.rgb(157,157,160);
-    private LinearLayout root; private boolean guestMode=false;
+    private LinearLayout root; private boolean guestMode=false; private android.app.AlertDialog activeDialog;
     private boolean english=false;
     private String tr(String ar,String en){return english?en:ar;}
     private void loadLanguage(){english=getSharedPreferences("hm_settings",MODE_PRIVATE).getBoolean("english",false);}
@@ -53,14 +53,14 @@ public class MainActivity extends Activity {
         add(panel,settingSwitch(tr("الإشعارات","Notifications"),tr("تنبيهات الدعوات والأصدقاء","Invites and friends alerts"),true,v->{}),60);
         TextView languageTitle=txt(tr("لغة التطبيق","App language"),15,Color.WHITE,true);languageTitle.setGravity(english?Gravity.LEFT:Gravity.RIGHT|Gravity.CENTER_VERTICAL);add(panel,languageTitle,34);
         LinearLayout langs=row();
-        TextView ar=btn("العربية",!english,()->{saveLanguage(false);showSettingsDialog();});
-        TextView en=btn("English",english,()->{saveLanguage(true);showSettingsDialog();});
+        TextView ar=btn("العربية",!english,()->{saveLanguage(false);if(activeDialog!=null)activeDialog.dismiss();showHome();showSettingsDialog();});
+        TextView en=btn("English",english,()->{saveLanguage(true);if(activeDialog!=null)activeDialog.dismiss();showHome();showSettingsDialog();});
         langs.addView(ar,new LinearLayout.LayoutParams(0,dp(46),1));langs.addView(new View(this),new LinearLayout.LayoutParams(dp(8),1));langs.addView(en,new LinearLayout.LayoutParams(0,dp(46),1));add(panel,langs,50);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.addView(panel);
         android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(scroll).create();
         dialog.getWindow();
         panel.setMinimumWidth(getResources().getDisplayMetrics().widthPixels-dp(32));
-        dialog.setOnDismissListener(d->{});dialog.show();
+        activeDialog=dialog;dialog.setOnDismissListener(d->{});dialog.show();
         if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels-dp(24),-2);}
     }
     private void showPrivacyDialog(){
@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
         add(panel,settingSwitch(tr("ظهور الملف الشخصي","Profile visibility"),tr("السماح للآخرين بمشاهدة ملفك","Allow others to view your profile"),true,v->{}),65);
         add(panel,settingSwitch(tr("السماح بمشاهدة اللعب","Allow spectating"),tr("السماح للأصدقاء بمشاهدة مبارياتك","Allow friends to spectate your games"),false,v->{}),65);
         android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(panel).setPositiveButton(tr("تم","Done"),(d,w)->{}).create();
-        dialog.show();if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels-dp(24),-2);}
+        activeDialog=dialog;dialog.show();if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels-dp(24),-2);}
     }
 
     private void breathe(View v,long delay){
@@ -298,7 +298,7 @@ public class MainActivity extends Activity {
         r2.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
         r2.addView(lobbyTile("Screenshot_20261214-220851~2.jpg","CHESS","الشطرنج",Color.rgb(139,82,177),()->Toast.makeText(this,"الشطرنج — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         add(p,r2,184);gap(p,12);
-        add(p,txt("أربع ألعاب — منصة واحدة",11,MUTED,false),24);
+        add(p,txt(tr("أربع ألعاب — منصة واحدة","Four games — one platform"),11,MUTED,false),24);
         addBottomNavigation(3);
         animateScreenIn();
     }
@@ -341,8 +341,8 @@ public class MainActivity extends Activity {
     }
     private void showWalletShop(){
         base();LinearLayout p=page();gap(p,28);
-        add(p,txt("المتجر",25,Color.WHITE,true),48);
-        add(p,txt("شراء الذهب والماس",13,MUTED,false),30);gap(p,18);
+        add(p,txt(tr("المتجر","Store"),25,Color.WHITE,true),48);
+        add(p,txt(tr("شراء الذهب والماس","Buy gold and diamonds"),13,MUTED,false),30);gap(p,18);
         LinearLayout d=col();d.setPadding(dp(16),dp(14),dp(16),dp(14));d.setBackground(shape(Color.rgb(20,29,38),Color.rgb(65,135,190),18));
         add(d,txt("◆  الماس",19,Color.rgb(105,190,250),true),38);
         add(d,txt("رصيد الاختبار الحالي: 0",12,Color.WHITE,false),30);
