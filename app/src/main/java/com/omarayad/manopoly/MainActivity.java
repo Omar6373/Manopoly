@@ -23,6 +23,60 @@ import java.io.InputStream;
 public class MainActivity extends Activity {
     private final int BG=Color.rgb(8,9,11), PANEL=Color.rgb(20,21,24), GOLD=Color.rgb(220,181,94), MUTED=Color.rgb(157,157,160);
     private LinearLayout root; private boolean guestMode=false;
+    private boolean english=false;
+    private String tr(String ar,String en){return english?en:ar;}
+    private void loadLanguage(){english=getSharedPreferences("hm_settings",MODE_PRIVATE).getBoolean("english",false);}
+    private void saveLanguage(boolean value){english=value;getSharedPreferences("hm_settings",MODE_PRIVATE).edit().putBoolean("english",value).apply();}
+    private TextView settingSwitch(String label,String subtitle,boolean initial,java.util.function.Consumer<Boolean> changed){
+        LinearLayout line=row();line.setPadding(dp(10),dp(9),dp(10),dp(9));
+        LinearLayout copy=col();TextView title=txt(label,15,Color.WHITE,true);title.setGravity(english?Gravity.LEFT:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        TextView sub=txt(subtitle,11,MUTED,false);sub.setGravity(english?Gravity.LEFT:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        add(copy,title,27);add(copy,sub,23);line.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
+        final boolean[] state={initial};
+        TextView toggle=txt(initial?"✓":"",16,Color.WHITE,true);
+        toggle.setBackground(shape(initial?Color.rgb(34,166,125):Color.rgb(78,91,88),Color.rgb(135,171,154),30));
+        line.addView(toggle,new LinearLayout.LayoutParams(dp(48),dp(30)));
+        toggle.setOnClickListener(v->{state[0]=!state[0];toggle.setText(state[0]?"✓":"");toggle.setBackground(shape(state[0]?Color.rgb(34,166,125):Color.rgb(78,91,88),Color.rgb(135,171,154),30));changed.accept(state[0]);});
+        return line;
+    }
+    private void showSettingsDialog(){
+        LinearLayout panel=col();panel.setPadding(dp(18),dp(16),dp(18),dp(16));
+        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(28,92,75),Color.rgb(19,49,44),Color.rgb(25,35,32)});
+        bg.setCornerRadius(dp(26));bg.setStroke(dp(1),Color.rgb(91,205,166));panel.setBackground(bg);
+        TextView heading=txt(tr("الإعدادات","Settings")+"  ⚙",23,Color.rgb(255,224,157),true);add(panel,heading,48);
+        LinearLayout shortcuts=row();
+        TextView account=btn(tr("الحساب","Account"),false,()->Toast.makeText(this,tr("إعدادات الحساب قريباً","Account settings coming soon"),0).show());
+        TextView privacy=btn(tr("الخصوصية","Privacy"),true,()->showPrivacyDialog());
+        shortcuts.addView(account,new LinearLayout.LayoutParams(0,dp(48),1));shortcuts.addView(new View(this),new LinearLayout.LayoutParams(dp(8),1));shortcuts.addView(privacy,new LinearLayout.LayoutParams(0,dp(48),1));add(panel,shortcuts,52);gap(panel,8);
+        add(panel,settingSwitch(tr("المؤثرات الصوتية","Sound effects"),tr("تشغيل أصوات التفاعل","Play interaction sounds"),true,v->{}),60);
+        add(panel,settingSwitch(tr("موسيقى اللعبة","Game music"),tr("تشغيل الموسيقى داخل اللعبة","Play in-game music"),false,v->{}),60);
+        add(panel,settingSwitch(tr("الإشعارات","Notifications"),tr("تنبيهات الدعوات والأصدقاء","Invites and friends alerts"),true,v->{}),60);
+        TextView languageTitle=txt(tr("لغة التطبيق","App language"),15,Color.WHITE,true);languageTitle.setGravity(english?Gravity.LEFT:Gravity.RIGHT|Gravity.CENTER_VERTICAL);add(panel,languageTitle,34);
+        LinearLayout langs=row();
+        TextView ar=btn("العربية",!english,()->{saveLanguage(false);showSettingsDialog();});
+        TextView en=btn("English",english,()->{saveLanguage(true);showSettingsDialog();});
+        langs.addView(ar,new LinearLayout.LayoutParams(0,dp(46),1));langs.addView(new View(this),new LinearLayout.LayoutParams(dp(8),1));langs.addView(en,new LinearLayout.LayoutParams(0,dp(46),1));add(panel,langs,50);
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);scroll.addView(panel);
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(scroll).create();
+        dialog.getWindow();
+        panel.setMinimumWidth(getResources().getDisplayMetrics().widthPixels-dp(32));
+        dialog.setOnDismissListener(d->{});dialog.show();
+        if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels-dp(24),-2);}
+    }
+    private void showPrivacyDialog(){
+        LinearLayout panel=col();panel.setPadding(dp(18),dp(16),dp(18),dp(16));
+        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(34,104,83),Color.rgb(17,46,42),Color.rgb(28,39,36)});
+        bg.setCornerRadius(dp(25));bg.setStroke(dp(1),Color.rgb(91,205,166));panel.setBackground(bg);
+        add(panel,txt(tr("إعدادات الخصوصية","Privacy settings"),22,Color.rgb(255,224,157),true),48);
+        add(panel,settingSwitch(tr("إظهار حالة الاتصال","Show online status"),tr("السماح للأصدقاء بمعرفة أنك متصل","Let friends see when you're online"),true,v->{}),65);
+        add(panel,settingSwitch(tr("استقبال دعوات اللعب","Receive game invites"),tr("السماح بدعوتك إلى الغرف والمباريات","Allow invitations to rooms and matches"),true,v->{}),65);
+        add(panel,settingSwitch(tr("طلبات الصداقة","Friend requests"),tr("السماح للاعبين بإرسال طلبات صداقة","Allow players to send friend requests"),true,v->{}),65);
+        add(panel,settingSwitch(tr("ظهور الملف الشخصي","Profile visibility"),tr("السماح للآخرين بمشاهدة ملفك","Allow others to view your profile"),true,v->{}),65);
+        add(panel,settingSwitch(tr("السماح بمشاهدة اللعب","Allow spectating"),tr("السماح للأصدقاء بمشاهدة مبارياتك","Allow friends to spectate your games"),false,v->{}),65);
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setView(panel).setPositiveButton(tr("تم","Done"),(d,w)->{}).create();
+        dialog.show();if(dialog.getWindow()!=null){dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);dialog.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels-dp(24),-2);}
+    }
+
     private void breathe(View v,long delay){
         ObjectAnimator a=ObjectAnimator.ofPropertyValuesHolder(v,
             PropertyValuesHolder.ofFloat(View.SCALE_X,1f,1.018f),
@@ -31,7 +85,7 @@ public class MainActivity extends Activity {
         a.setDuration(2400);a.setStartDelay(delay);a.setRepeatCount(ValueAnimator.INFINITE);a.setRepeatMode(ValueAnimator.REVERSE);a.setInterpolator(new AccelerateDecelerateInterpolator());a.start();
     }
     private void reveal(View v,long delay){v.setAlpha(0f);v.setTranslationY(dp(14));v.animate().alpha(1f).translationY(0).setStartDelay(delay).setDuration(420).setInterpolator(new AccelerateDecelerateInterpolator()).start();}
-    @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);showSplash();}
+    @Override public void onCreate(Bundle b){super.onCreate(b);loadLanguage();getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);showSplash();}
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     private GradientDrawable shape(int c,int stroke,int r){GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));if(stroke!=0)d.setStroke(dp(1),stroke);return d;}
     private TextView txt(String s,int z,int c,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(z);t.setTextColor(c);t.setGravity(Gravity.CENTER);t.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));return t;}
@@ -44,7 +98,7 @@ public class MainActivity extends Activity {
     private TextView btn(String s,boolean primary,Runnable run){TextView t=txt(s,15,primary?Color.rgb(22,22,22):Color.WHITE,true);t.setPadding(dp(12),dp(12),dp(12),dp(12));t.setBackground(shape(primary?GOLD:PANEL,primary?0:Color.rgb(70,62,47),16));t.setOnClickListener(v->{v.animate().scaleX(.97f).scaleY(.97f).setDuration(80).withEndAction(()->v.animate().scaleX(1).scaleY(1).setDuration(100).start()).start();run.run();});return t;}
     private void logo(LinearLayout p,int h){try{InputStream in=getAssets().open("hm-logo.webp");android.graphics.Bitmap bm=android.graphics.BitmapFactory.decodeStream(in);in.close();ImageView iv=new ImageView(this);iv.setImageBitmap(bm);iv.setAdjustViewBounds(true);iv.setScaleType(ImageView.ScaleType.FIT_CENTER);add(p,iv,h);}catch(Exception e){add(p,txt("♛ HM",48,Color.WHITE,true),h);}}
     private void showSplash(){base();LinearLayout p=page();p.setGravity(Gravity.CENTER);gap(p,60);logo(p,220);gap(p,12);add(p,txt("HALA MANOPLY",25,Color.WHITE,true),44);add(p,txt("A SOCIAL WORLD OF GAMES",10,GOLD,true),28);gap(p,90);add(p,txt("ASHURIAN STUDIO",11,MUTED,true),30);root.startAnimation(new AlphaAnimation(.15f,1f){{setDuration(1100);}});new android.os.Handler().postDelayed(this::showWelcome,1600);}
-    private void showWelcome(){base();LinearLayout p=page();gap(p,14);logo(p,220);gap(p,8);add(p,txt("عالمك... لعبتك... وأصدقاؤك",22,Color.WHITE,true),48);add(p,txt("أربع ألعاب، مجتمع واحد، وتجربة ملكية",13,MUTED,false),32);gap(p,24);
+    private void showWelcome(){base();LinearLayout p=page();gap(p,14);logo(p,220);gap(p,8);add(p,txt(tr("عالمك... لعبتك... وأصدقاؤك","Your world... your game... your friends"),22,Color.WHITE,true),48);add(p,txt("أربع ألعاب، مجتمع واحد، وتجربة ملكية",13,MUTED,false),32);gap(p,24);
         LinearLayout hero=col();hero.setPadding(dp(18),dp(16),dp(18),dp(16));hero.setBackground(shape(Color.rgb(25,24,22),GOLD,22));add(hero,txt("مرحباً بك في HALA MANOPLY",18,GOLD,true),42);add(hero,txt("ابدأ رحلتك في عالم المنافسة والتواصل",13,Color.LTGRAY,false),34);add(p,hero,-2);gap(p,24);
         add(p,btn("تسجيل الدخول",true,this::showLogin),54);gap(p,11);add(p,btn("إنشاء حساب جديد",false,this::showRegister),54);gap(p,11);add(p,btn("الدخول كضيف  •  متابعة بدون حساب",false,()->{guestMode=true;showHome();}),54);gap(p,16);add(p,txt("يمكنك إنشاء حساب لاحقاً لحفظ تقدمك ومزامنة بياناتك",11,MUTED,false),38);gap(p,16);add(p,txt("ASHURIAN STUDIO",10,MUTED,true),24);}
     private EditText field(String hint,int type){EditText e=new EditText(this);e.setSingleLine(true);e.setTextColor(Color.WHITE);e.setHintTextColor(MUTED);e.setHint(hint);e.setTextSize(14);e.setInputType(type);e.setPadding(dp(16),dp(10),dp(16),dp(10));e.setBackground(shape(PANEL,Color.rgb(57,55,49),14));return e;}
@@ -95,7 +149,7 @@ public class MainActivity extends Activity {
         nav.setElevation(dp(10));
 
         // Four destinations: the home tab is the games hub.
-        String[] labels={"حسابي","الرسائل","الغرف","الرئيسية"};
+        String[] labels=english?new String[]{"Profile","Messages","Rooms","Home"}:new String[]{"حسابي","الرسائل","الغرف","الرئيسية"};
         for(int i=0;i<labels.length;i++){
             final int idx=i;
             boolean active=i==selected;
@@ -232,8 +286,8 @@ public class MainActivity extends Activity {
     private void showGames(){
         base();LinearLayout p=page();p.setPadding(dp(12),dp(12),dp(12),dp(14));
         add(p,txt("HALA MANOPLY",12,GOLD,true),26);gap(p,12);
-        add(p,txt("مركز الألعاب",25,Color.WHITE,true),48);
-        add(p,txt("اختَر اللعبة التي تريد الدخول إليها",12,MUTED,false),30);gap(p,12);
+        add(p,txt(tr("مركز الألعاب","Game Center"),25,Color.WHITE,true),48);
+        add(p,txt(tr("اختَر اللعبة التي تريد الدخول إليها","Choose a game to play"),12,MUTED,false),30);gap(p,12);
         LinearLayout r1=row();
         r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY","مانوبولي",Color.rgb(218,153,37),()->Toast.makeText(this,"مانوبولي — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         r1.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
@@ -306,7 +360,7 @@ public class MainActivity extends Activity {
         LinearLayout top=row();top.setPadding(dp(2),dp(3),dp(2),dp(3));
         TextView settings=txt("⚙",19,Color.rgb(205,210,218),true);
         top.addView(settings,new LinearLayout.LayoutParams(dp(34),dp(38)));
-        settings.setOnClickListener(v->openNavigation(0));
+        settings.setOnClickListener(v->showSettingsDialog());
         TextView shop=txt("🛒",17,GOLD,true);
         top.addView(shop,new LinearLayout.LayoutParams(dp(34),dp(38)));
         shop.setOnClickListener(v->showWalletShop());
@@ -327,8 +381,8 @@ public class MainActivity extends Activity {
         logo(hero,112);add(hero,txt("HALA MANOPLY",20,Color.WHITE,true),32);
         add(hero,txt("ASHURIAN STUDIO  •  SOCIAL GAMES",8,GOLD,true),20);
         add(p,hero,180);breathe(hero,250);gap(p,14);
-        add(p,txt("اختر لعبتك",18,Color.WHITE,true),30);
-        add(p,txt("أربع تجارب — عالم واحد",10,MUTED,false),20);gap(p,8);
+        add(p,txt(tr("اختر لعبتك","Choose a game"),18,Color.WHITE,true),30);
+        add(p,txt(tr("أربع تجارب — عالم واحد","Four games — one world"),10,MUTED,false),20);gap(p,8);
         LinearLayout r1=row();
         r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY","مانوبولي",Color.rgb(218,153,37),()->Toast.makeText(this,"مانوبولي — واجهة اللعبة قيد التطوير",0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
         r1.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
