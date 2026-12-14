@@ -591,8 +591,6 @@ public class MainActivity extends Activity {
             .setInterpolator(new OvershootInterpolator(.85f)).start();
     }
 
-}
-
     private class StoreCategoryArt extends View {
         private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
         private final int category,variant;
