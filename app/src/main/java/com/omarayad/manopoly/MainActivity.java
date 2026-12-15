@@ -26,7 +26,7 @@ import java.io.FileOutputStream;
 
 public class MainActivity extends Activity {
     private final int BG=Color.rgb(8,9,11), PANEL=Color.rgb(20,21,24), GOLD=Color.rgb(220,181,94), MUTED=Color.rgb(157,157,160);
-    private LinearLayout root; private boolean guestMode=false; private android.app.AlertDialog activeDialog;
+    private LinearLayout root; private boolean guestMode=false; private boolean storeOpen=false; private android.app.AlertDialog activeDialog;
     private boolean english=false;
     private String tr(String ar,String en){return english?en:ar;}
     private void loadLanguage(){english=getSharedPreferences("hm_settings",MODE_PRIVATE).getBoolean("english",false);}
@@ -434,6 +434,14 @@ public class MainActivity extends Activity {
         animateScreenIn();
     }
 
+    // Force the intro video to occupy the complete immersive display.
+    private class FullscreenVideoView extends VideoView {
+        FullscreenVideoView(Activity context) { super(context); }
+        @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec));
+        }
+    }
+
     // Store intro: play the supplied clip once, then reveal the actual store screen.
     // The companion still image is bundled as a hidden resource and is never displayed separately.
     private File copyStoreAssetToCache(String assetName) throws Exception {
@@ -449,14 +457,18 @@ public class MainActivity extends Activity {
     }
 
     private void openStoreWithIntro() {
+        storeOpen = true;
+        setStoreImmersive();
         FrameLayout intro = new FrameLayout(this);
         intro.setBackgroundColor(Color.BLACK);
-        VideoView video = new VideoView(this);
-        intro.addView(video, new FrameLayout.LayoutParams(
+        FullscreenVideoView video = new FullscreenVideoView(this);
+        video.setLayoutParams(new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
+        intro.addView(video);
         setContentView(intro);
+        setStoreImmersive();
 
         video.setOnPreparedListener(player -> {
             player.setLooping(false);
@@ -527,19 +539,19 @@ public class MainActivity extends Activity {
             addStoreHotspot(stage,0.845f,0.025f,0.965f,0.085f,()->{storeSelectedCategory=0;showHome();});
 
             // First row, right to left: room backgrounds, dice skins, chess pieces.
-            addStoreHotspot(stage,0.665f,0.205f,0.980f,0.355f,()->openStoreCategory(1));
-            addStoreHotspot(stage,0.345f,0.205f,0.655f,0.355f,()->openStoreCategory(2));
-            addStoreHotspot(stage,0.020f,0.205f,0.335f,0.355f,()->openStoreCategory(3));
+            addStoreHotspot(stage,0.640f,0.145f,0.975f,0.278f,()->openStoreCategory(1));
+            addStoreHotspot(stage,0.335f,0.145f,0.665f,0.278f,()->openStoreCategory(2));
+            addStoreHotspot(stage,0.025f,0.145f,0.355f,0.278f,()->openStoreCategory(3));
 
             // Second row, right to left: board pieces, domino pieces, profile frames.
-            addStoreHotspot(stage,0.665f,0.395f,0.980f,0.555f,()->openStoreCategory(4));
-            addStoreHotspot(stage,0.345f,0.395f,0.655f,0.555f,()->openStoreCategory(5));
-            addStoreHotspot(stage,0.020f,0.395f,0.335f,0.555f,()->openStoreCategory(6));
+            addStoreHotspot(stage,0.640f,0.305f,0.975f,0.445f,()->openStoreCategory(4));
+            addStoreHotspot(stage,0.335f,0.305f,0.665f,0.445f,()->openStoreCategory(5));
+            addStoreHotspot(stage,0.025f,0.305f,0.355f,0.445f,()->openStoreCategory(6));
 
             // Third row, right to left: profile backgrounds, unique ID, room entry effects.
-            addStoreHotspot(stage,0.665f,0.585f,0.980f,0.745f,()->openStoreCategory(7));
-            addStoreHotspot(stage,0.345f,0.585f,0.655f,0.745f,()->openStoreCategory(8));
-            addStoreHotspot(stage,0.020f,0.585f,0.335f,0.745f,()->openStoreCategory(9));
+            addStoreHotspot(stage,0.640f,0.465f,0.975f,0.610f,()->openStoreCategory(7));
+            addStoreHotspot(stage,0.335f,0.465f,0.665f,0.610f,()->openStoreCategory(8));
+            addStoreHotspot(stage,0.025f,0.465f,0.355f,0.610f,()->openStoreCategory(9));
             setContentView(stage);
             return;
         }
@@ -629,6 +641,7 @@ public class MainActivity extends Activity {
     }
 
     private void showHome(){
+        storeOpen=false;
         getWindow().getDecorView().setSystemUiVisibility(0);
         base();LinearLayout p=page();p.setPadding(dp(12),dp(8),dp(12),dp(14));
         // Separate compact wallets. Balances are placeholders until server wallet/auth is integrated.
@@ -671,6 +684,15 @@ public class MainActivity extends Activity {
         addBottomNavigation(3);
         if(guestMode){gap(p,5);add(p,txt(tr("وضع الضيف • أنشئ حساباً لحفظ تقدمك","Guest mode • Create an account to save progress"),9,GOLD,false),20);}
         animateScreenIn();
+    }
+
+    @Override public void onBackPressed(){
+        if(storeOpen){
+            if(storeSelectedCategory>0){storeSelectedCategory=0;showStore();}
+            else {storeOpen=false;showHome();}
+            return;
+        }
+        super.onBackPressed();
     }
 
     private void animateScreenIn(){
