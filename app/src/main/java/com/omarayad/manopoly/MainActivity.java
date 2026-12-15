@@ -458,34 +458,90 @@ public class MainActivity extends Activity {
 
     private void openStoreWithIntro() {
         storeOpen = true;
-        setStoreImmersive();
-        FrameLayout intro = new FrameLayout(this);
-        intro.setBackgroundColor(Color.BLACK);
+        storeSelectedCategory = 0;
+        showStore();
+    }
+
+    private void playStoreVideo(FrameLayout stage) {
+        stage.setBackgroundColor(Color.BLACK);
         FullscreenVideoView video = new FullscreenVideoView(this);
-        video.setLayoutParams(new FrameLayout.LayoutParams(
+        stage.addView(video, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
-        intro.addView(video);
-        setContentView(intro);
-        setStoreImmersive();
-
-        video.setOnPreparedListener(player -> {
-            player.setLooping(false);
-            video.start();
-        });
-        video.setOnCompletionListener(player -> showStore());
-        video.setOnErrorListener((player, what, extra) -> {
-            showStore();
-            return true;
-        });
-
         try {
             File clip = copyStoreAssetToCache("store-intro.mp4");
+            video.setOnPreparedListener(player -> {
+                try {
+                    player.setVideoScalingMode(MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING);
+                } catch (Exception ignored) { }
+                player.setLooping(true);
+                video.start();
+                addStoreVideoHotspots(stage, player.getVideoWidth(), player.getVideoHeight());
+            });
+            video.setOnCompletionListener(player -> {
+                // Defensive fallback for devices that ignore MediaPlayer looping.
+                video.seekTo(0);
+                video.start();
+            });
+            video.setOnErrorListener((player, what, extra) -> {
+                Toast.makeText(this, "تعذر تشغيل فيديو المتجر", Toast.LENGTH_LONG).show();
+                return true;
+            });
             video.setVideoPath(clip.getAbsolutePath());
         } catch (Exception error) {
-            showStore();
+            Toast.makeText(this, "تعذر تحميل فيديو المتجر", Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void addStoreVideoHotspots(FrameLayout stage, int videoWidth, int videoHeight) {
+        // Coordinates are measured against the original portrait video frame.
+        // The helper maps them through the same center-crop transform as the video.
+        addStoreVideoHotspot(stage,videoWidth,videoHeight,0.035f,0.025f,0.175f,0.095f,()->{
+            storeOpen=false; storeSelectedCategory=0; showHome();
+        });
+        addStoreVideoHotspot(stage,videoWidth,videoHeight,0.825f,0.025f,0.965f,0.095f,()->{
+            storeOpen=false; storeSelectedCategory=0; showHome();
+        });
+
+        // First row, ordered exactly as the artwork: left chess, center dice, right room backgrounds.
+        addStoreVideoHotspot(stage,videoWidth,videoHeight,0.035f,0.165f,0.345f,0.350f,()->openStoreCategory(3));
+        addStoreVideoHotspot(stage,videoWidth,videoHeight,0.350f,0.165f,0.650f,0.350f,()->openStoreCategory(2));
+        addStoreVideoHotspot(stage,videoWidth,videoHeight,0.655f,0.165f,0.965f,0.350f,()->openStoreCategory(1));
+
+        // Second row: profile frames, domino pieces, board pieces.
+        addStoreVideoHotspot(stage,videoWidth,videoHeight,0.035f,0.360f,0.345f,0.550f,()->openStoreCategory(6));
+        addStoreVideoHotspot(stage,videoWidth,videoHeight,0.350f,0.360f,0.650f,0.550f,()->openStoreCategory(5));
+        addStoreVideoHotspot(stage,videoWidth,videoHeight,0.655f,0.360f,0.965f,0.550f,()->openStoreCategory(4));
+
+        // Third row: room entry effects, unique ID, profile backgrounds.
+        addStoreVideoHotspot(stage,videoWidth,videoHeight,0.035f,0.560f,0.345f,0.755f,()->openStoreCategory(9));
+        addStoreVideoHotspot(stage,videoWidth,videoHeight,0.350f,0.560f,0.650f,0.755f,()->openStoreCategory(8));
+        addStoreVideoHotspot(stage,videoWidth,videoHeight,0.655f,0.560f,0.965f,0.755f,()->openStoreCategory(7));
+    }
+
+    private void addStoreVideoHotspot(FrameLayout stage,int videoWidth,int videoHeight,
+            float sourceLeft,float sourceTop,float sourceRight,float sourceBottom,Runnable action) {
+        View hit=new View(this);
+        hit.setBackgroundColor(Color.TRANSPARENT);
+        hit.setClickable(true);
+        hit.setFocusable(true);
+        hit.setOnClickListener(v->action.run());
+        stage.post(()->{
+            int viewWidth=stage.getWidth(), viewHeight=stage.getHeight();
+            if(viewWidth<=0||viewHeight<=0||videoWidth<=0||videoHeight<=0)return;
+            float scale=Math.max(viewWidth/(float)videoWidth,viewHeight/(float)videoHeight);
+            float offsetX=(viewWidth-videoWidth*scale)/2f;
+            float offsetY=(viewHeight-videoHeight*scale)/2f;
+            int left=Math.max(0,Math.round(offsetX+sourceLeft*videoWidth*scale));
+            int top=Math.max(0,Math.round(offsetY+sourceTop*videoHeight*scale));
+            int right=Math.min(viewWidth,Math.round(offsetX+sourceRight*videoWidth*scale));
+            int bottom=Math.min(viewHeight,Math.round(offsetY+sourceBottom*videoHeight*scale));
+            if(right<=left||bottom<=top)return;
+            FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(right-left,bottom-top);
+            lp.leftMargin=left; lp.topMargin=top;
+            stage.addView(hit,lp);
+        });
     }
 
     // Store image with fully transparent touch zones. The artwork itself remains untouched.
@@ -493,11 +549,24 @@ public class MainActivity extends Activity {
     private final String[] storeCategories={"خلفيات الغرفة","أغلفة النرد","قطع الشطرنج","قطع مانوبولي والطاولة","قطع الدومينو","إطارات الملف الشخصي","خلفيات الملف الشخصي","المعرف الفريد (ID)","مؤثرات الدخول للغرف"};
 
     private void setStoreImmersive(){
-        getWindow().getDecorView().setSystemUiVisibility(
-            View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+        int flags=View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
-            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-        );
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+        getWindow().getDecorView().setSystemUiVisibility(flags);
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController controller=getWindow().getInsetsController();
+            if(controller!=null){
+                controller.hide(android.view.WindowInsets.Type.statusBars() |
+                    android.view.WindowInsets.Type.navigationBars());
+                controller.setSystemBarsBehavior(
+                    android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        }
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus){
+        super.onWindowFocusChanged(hasFocus);
+        if(hasFocus && storeOpen)setStoreImmersive();
     }
 
     private void addStoreHotspot(FrameLayout stage,float left,float top,float right,float bottom,Runnable action){
@@ -522,37 +591,9 @@ public class MainActivity extends Activity {
         setStoreImmersive();
         if(storeSelectedCategory==0){
             FrameLayout stage=new FrameLayout(this);
-            stage.setBackgroundColor(Color.BLACK);
-            ImageView artwork=new ImageView(this);
-            try(InputStream in=getAssets().open("store-final-hidden.png")){
-                artwork.setImageBitmap(android.graphics.BitmapFactory.decodeStream(in));
-            }catch(Exception error){
-                Toast.makeText(this,"تعذر تحميل واجهة المتجر",Toast.LENGTH_SHORT).show();
-            }
-            artwork.setScaleType(ImageView.ScaleType.FIT_XY);
-            stage.addView(artwork,new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,FrameLayout.LayoutParams.MATCH_PARENT
-            ));
-
-            // Invisible top controls: back and home.
-            addStoreHotspot(stage,0.035f,0.025f,0.155f,0.085f,()->{storeSelectedCategory=0;showHome();});
-            addStoreHotspot(stage,0.845f,0.025f,0.965f,0.085f,()->{storeSelectedCategory=0;showHome();});
-
-            // First row, right to left: room backgrounds, dice skins, chess pieces.
-            addStoreHotspot(stage,0.640f,0.145f,0.975f,0.278f,()->openStoreCategory(1));
-            addStoreHotspot(stage,0.335f,0.145f,0.665f,0.278f,()->openStoreCategory(2));
-            addStoreHotspot(stage,0.025f,0.145f,0.355f,0.278f,()->openStoreCategory(3));
-
-            // Second row, right to left: board pieces, domino pieces, profile frames.
-            addStoreHotspot(stage,0.640f,0.305f,0.975f,0.445f,()->openStoreCategory(4));
-            addStoreHotspot(stage,0.335f,0.305f,0.665f,0.445f,()->openStoreCategory(5));
-            addStoreHotspot(stage,0.025f,0.305f,0.355f,0.445f,()->openStoreCategory(6));
-
-            // Third row, right to left: profile backgrounds, unique ID, room entry effects.
-            addStoreHotspot(stage,0.640f,0.465f,0.975f,0.610f,()->openStoreCategory(7));
-            addStoreHotspot(stage,0.335f,0.465f,0.665f,0.610f,()->openStoreCategory(8));
-            addStoreHotspot(stage,0.025f,0.465f,0.355f,0.610f,()->openStoreCategory(9));
             setContentView(stage);
+            setStoreImmersive();
+            playStoreVideo(stage);
             return;
         }
 
