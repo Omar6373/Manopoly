@@ -430,73 +430,136 @@ public class MainActivity extends Activity {
         animateScreenIn();
     }
 
-    // Premium empty store: categories are ready, product inventory will be supplied later.
+    // Interactive premium store: nine empty categories, ready for real catalogue assets.
     private int storeSelectedCategory=0;
     private final String[] storeCategories={"خلفيات الغرفة","أغلفة النرد","قطع الشطرنج","قطع مانوبولي والطاولة","قطع الدومينو","إطارات الملف الشخصي","خلفيات الملف الشخصي","المعرف الفريد (ID)","مؤثرات الدخول للغرف"};
-
     private void showStore(){
         base();
         LinearLayout p=page();
-        p.setPadding(dp(16),dp(12),dp(16),dp(18));
-        LinearLayout header=row();
-        TextView back=txt("‹",34,GOLD,true);
-        header.addView(back,new LinearLayout.LayoutParams(dp(42),dp(46)));
-        back.setOnClickListener(v->{storeSelectedCategory=0;showHome();});
-        LinearLayout heading=col();heading.setGravity(Gravity.CENTER);
-        add(heading,txt(tr("المتجر","STORE"),23,Color.WHITE,true),31);
-        add(heading,txt("HALA  /  COLLECTIONS",9,GOLD,true),19);
-        header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
-        header.addView(new View(this),new LinearLayout.LayoutParams(dp(42),1));
-        add(p,header,48);gap(p,16);
+        p.setPadding(dp(13),dp(10),dp(13),dp(18));
+        p.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            new int[]{Color.rgb(19,10,6),Color.rgb(5,5,6),Color.rgb(13,7,5)}));
 
-        LinearLayout intro=col();
-        intro.setPadding(dp(17),dp(15),dp(17),dp(15));
-        intro.setBackground(raisedSurface(Color.rgb(30,30,30),Color.rgb(13,14,15),Color.rgb(106,84,48),18));
-        add(intro,txt(tr("مجموعتك تبدأ من هنا","YOUR COLLECTION STARTS HERE"),10,GOLD,true),22);
-        add(intro,txt(tr("اختر الفئة التي تريد تخصيصها","Choose a category to customize"),14,Color.WHITE,true),29);
-        add(p,intro,-2);gap(p,17);
+        LinearLayout header=row();
+        TextView back=storeIconButton("‹");
+        header.addView(back,new LinearLayout.LayoutParams(dp(46),dp(46)));
+        back.setOnClickListener(v->{storeSelectedCategory=0;showHome();});
+        LinearLayout brand=col();brand.setGravity(Gravity.CENTER);
+        add(brand,txt(tr("المتجر","STORE"),25,Color.rgb(255,239,218),true),34);
+        add(brand,txt("♛  HALA MANOPLY  ♛",11,Color.rgb(239,173,83),true),22);
+        header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        TextView home=storeIconButton("⌂");
+        header.addView(home,new LinearLayout.LayoutParams(dp(46),dp(46)));
+        home.setOnClickListener(v->{storeSelectedCategory=0;showHome();});
+        add(p,header,52);gap(p,13);
+
+        LinearLayout banner=col();banner.setGravity(Gravity.CENTER);
+        banner.setPadding(dp(10),dp(8),dp(10),dp(8));
+        banner.setBackground(raisedSurface(Color.rgb(65,32,12),Color.rgb(20,10,6),Color.rgb(238,145,49),20));
+        add(banner,txt(tr("مكتبة المقتنيات  🛒","COLLECTIBLES LIBRARY  🛒"),20,Color.rgb(255,222,183),true),37);
+        add(banner,txt(tr("تسع فئات — اختر ما تريد تخصيصه","Nine categories — choose what to customize"),12,Color.rgb(232,193,151),false),25);
+        add(p,banner,72);gap(p,18);
 
         if(storeSelectedCategory==0){
-            for(int i=0;i<storeCategories.length;i++){
-                final int index=i;
-                LinearLayout item=row();item.setGravity(Gravity.CENTER_VERTICAL);
-                item.setPadding(dp(14),dp(8),dp(14),dp(8));
-                item.setBackground(raisedSurface(Color.rgb(29,28,25),Color.rgb(15,16,17),Color.rgb(83,69,48),15));
-                TextView number=txt(String.format(java.util.Locale.US,"%02d",i+1),12,GOLD,true);
-                number.setBackground(shape(Color.rgb(43,36,25),Color.rgb(113,87,46),10));
-                item.addView(number,new LinearLayout.LayoutParams(dp(42),dp(42)));
-                LinearLayout copy=col();copy.setGravity(Gravity.CENTER_VERTICAL);
-                TextView name=txt(storeCategories[i],14,Color.WHITE,true);
-                name.setGravity(english?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-                add(copy,name,26);
-                TextView status=txt(tr("قريباً","COMING SOON"),8,MUTED,true);
-                status.setGravity(english?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-                add(copy,status,17);
-                LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,-2,1);
-                cp.setMargins(dp(12),0,dp(8),0);item.addView(copy,cp);
-                item.addView(txt("›",24,GOLD,true),new LinearLayout.LayoutParams(dp(22),dp(36)));
-                add(p,item,62);gap(p,8);
-                item.setOnClickListener(v->{press3D(v);storeSelectedCategory=index+1;showStore();});
+            int[][] order={{6,1,2},{7,4,3},{8,7,5}};
+            for(int r=0;r<3;r++){
+                LinearLayout shelf=row();
+                for(int col=0;col<3;col++){
+                    final int index= r==0 ? new int[]{0,1,2}[col] : r==1 ? new int[]{3,4,5}[col] : new int[]{6,7,8}[col];
+                    LinearLayout tile=col();tile.setGravity(Gravity.CENTER);
+                    tile.setPadding(dp(5),dp(7),dp(5),dp(7));
+                    tile.setBackground(raisedSurface(Color.rgb(40,25,15),Color.rgb(12,9,8),Color.rgb(157,91,39),17));
+                    tile.setElevation(dp(7));
+                    StoreGoldArt art=new StoreGoldArt(this,index);
+                    add(tile,art,94);
+                    gap(tile,4);
+                    TextView label=txt(storeCategories[index],11,Color.rgb(255,239,219),true);
+                    label.setMinHeight(dp(34));add(tile,label,-2);
+                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(157),1);
+                    lp.setMargins(dp(3),0,dp(3),0);shelf.addView(tile,lp);
+                    tile.setOnClickListener(v->{press3D(v);storeSelectedCategory=index+1;showStore();});
+                }
+                add(p,shelf,160);
+                if(r<2){
+                    LinearLayout divider=row();divider.setGravity(Gravity.CENTER);
+                    View left=new View(this);left.setBackground(shape(Color.rgb(172,91,30),0,2));
+                    divider.addView(left,new LinearLayout.LayoutParams(0,dp(2),1));
+                    add(divider,txt("♛",20,Color.rgb(255,191,91),true),30);
+                    View right=new View(this);right.setBackground(shape(Color.rgb(172,91,30),0,2));
+                    divider.addView(right,new LinearLayout.LayoutParams(0,dp(2),1));
+                    add(p,divider,35);gap(p,5);
+                }
             }
+            gap(p,12);
+            add(p,txt("HALA MANOPLY",17,Color.rgb(198,128,57),true),30);
+            add(p,txt("ASHURIAN STUDIO",9,MUTED,true),20);
         }else{
             int category=storeSelectedCategory-1;
-            LinearLayout categoryHeader=row();categoryHeader.setGravity(Gravity.CENTER_VERTICAL);
-            TextView catBack=txt("‹",27,GOLD,true);
-            categoryHeader.addView(catBack,new LinearLayout.LayoutParams(dp(38),dp(42)));
+            LinearLayout bar=row();bar.setGravity(Gravity.CENTER_VERTICAL);
+            TextView catBack=storeIconButton("‹");
+            bar.addView(catBack,new LinearLayout.LayoutParams(dp(42),dp(42)));
             catBack.setOnClickListener(v->{storeSelectedCategory=0;showStore();});
-            TextView categoryName=txt(storeCategories[category],16,Color.WHITE,true);
-            categoryName.setGravity(english?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-            categoryHeader.addView(categoryName,new LinearLayout.LayoutParams(0,dp(42),1));
-            add(p,categoryHeader,44);gap(p,12);
+            TextView name=txt(storeCategories[category],17,Color.WHITE,true);
+            name.setGravity(english?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+            bar.addView(name,new LinearLayout.LayoutParams(0,dp(42),1));
+            add(p,bar,46);gap(p,12);
             LinearLayout empty=col();empty.setGravity(Gravity.CENTER);
-            empty.setPadding(dp(20),dp(35),dp(20),dp(35));
-            empty.setBackground(raisedSurface(Color.rgb(25,24,22),Color.rgb(13,14,15),Color.rgb(94,75,46),20));
-            add(empty,txt("—",38,GOLD,true),64);gap(empty,8);
-            add(empty,txt(tr("لا توجد منتجات حالياً","NO PRODUCTS YET"),12,Color.WHITE,true),28);
-            add(empty,txt(tr("ستظهر المنتجات هنا بعد إضافتها إلى المتجر","Products will appear here when they are added to the store"),11,MUTED,false),42);
+            empty.setPadding(dp(18),dp(44),dp(18),dp(44));
+            empty.setBackground(raisedSurface(Color.rgb(34,21,13),Color.rgb(12,9,8),Color.rgb(157,91,39),20));
+            add(empty,txt("✦",38,Color.rgb(255,184,91),true),65);
+            gap(empty,8);
+            add(empty,txt(tr("لا توجد منتجات حالياً","NO PRODUCTS YET"),13,Color.WHITE,true),30);
+            add(empty,txt(tr("ستظهر المقتنيات هنا بعد إضافتها إلى المتجر","Items will appear here after they are added to the store"),11,MUTED,false),44);
             add(p,empty,-2);
         }
         animateScreenIn();
+    }
+    private TextView storeIconButton(String symbol){
+        TextView t=txt(symbol,29,Color.rgb(255,190,102),true);
+        t.setBackground(raisedSurface(Color.rgb(49,25,12),Color.rgb(12,8,6),Color.rgb(214,126,49),13));
+        t.setElevation(dp(5));return t;
+    }
+    private class StoreGoldArt extends View{
+        private final Paint q=new Paint(Paint.ANTI_ALIAS_FLAG);private final int type;
+        StoreGoldArt(Activity a,int type){super(a);this.type=type;}
+        private void color(int c){q.setColor(c);q.setStyle(Paint.Style.FILL);q.setShader(null);}
+        private void oval(Canvas c,float l,float t,float r,float b,int v){color(v);c.drawOval(new android.graphics.RectF(l,t,r,b),q);}
+        private void box(Canvas c,float l,float t,float r,float b,float rad,int v){color(v);c.drawRoundRect(new android.graphics.RectF(l,t,r,b),rad,rad,q);}
+        private void gradient(Canvas c,float l,float t,float r,float b,float rad,int x,int y){q.setShader(new android.graphics.LinearGradient(l,t,r,b,x,y,android.graphics.Shader.TileMode.CLAMP));q.setStyle(Paint.Style.FILL);c.drawRoundRect(new android.graphics.RectF(l,t,r,b),rad,rad,q);q.setShader(null);}
+        @Override protected void onDraw(Canvas c){
+            super.onDraw(c);float w=getWidth(),h=getHeight();c.save();c.scale(w/100f,h/100f);
+            int gold=Color.rgb(255,191,91),light=Color.rgb(255,231,176),bronze=Color.rgb(132,62,20),black=Color.rgb(22,14,10);
+            oval(c,16,79,84,91,Color.rgb(75,37,15));gradient(c,20,73,80,84,8,gold,bronze);
+            switch(type){
+                case 0: case 6:
+                    gradient(c,23,15,77,76,8,Color.rgb(255,203,113),bronze);
+                    box(c,29,23,71,69,5,black);oval(c,36,31,64,65,Color.rgb(101,47,19));
+                    for(int i=0;i<3;i++){box(c,34+i*8,36+i*2,39+i*8,59+i*2,3,gold);}break;
+                case 1:
+                    android.graphics.Path dice=new android.graphics.Path();dice.moveTo(50,9);dice.lineTo(83,27);dice.lineTo(50,46);dice.lineTo(17,27);dice.close();
+                    gradient(c,17,9,83,46,3,light,gold);q.setShader(null);color(gold);c.drawPath(dice,q);
+                    android.graphics.Path side=new android.graphics.Path();side.moveTo(17,27);side.lineTo(50,46);side.lineTo(50,82);side.lineTo(17,63);side.close();color(Color.rgb(173,81,22));c.drawPath(side,q);
+                    android.graphics.Path side2=new android.graphics.Path();side2.moveTo(83,27);side2.lineTo(50,46);side2.lineTo(50,82);side2.lineTo(83,63);side2.close();color(Color.rgb(111,45,13));c.drawPath(side2,q);
+                    oval(c,39,20,46,27,black);oval(c,57,29,64,36,black);oval(c,30,47,37,54,light);oval(c,45,57,52,64,light);oval(c,63,46,70,53,light);break;
+                case 2:
+                    gradient(c,37,38,63,78,6,light,bronze);oval(c,29,25,71,46,gold);
+                    android.graphics.Path crown=new android.graphics.Path();crown.moveTo(28,38);crown.lineTo(22,13);crown.lineTo(42,27);crown.lineTo(50,7);crown.lineTo(58,27);crown.lineTo(78,13);crown.lineTo(72,38);crown.close();color(gold);c.drawPath(crown,q);
+                    oval(c,21,75,79,86,bronze);break;
+                case 3:
+                    gradient(c,23,20,77,76,8,gold,bronze);box(c,31,32,69,69,4,Color.rgb(121,24,14));box(c,40,37,60,65,3,Color.rgb(220,54,24));break;
+                case 4:
+                    gradient(c,20,15,80,78,8,light,bronze);box(c,25,21,75,73,6,Color.rgb(241,224,194));
+                    for(int i=0;i<5;i++){oval(c,32+(i%2)*28,28+(i/2)*18,39+(i%2)*28,35+(i/2)*18,black);}break;
+                case 5:
+                    oval(c,17,7,83,79,gold);oval(c,23,13,77,73,black);oval(c,31,21,69,65,bronze);oval(c,43,29,57,44,light);box(c,35,46,65,68,12,bronze);break;
+                case 7:
+                    gradient(c,12,27,88,72,8,light,bronze);box(c,18,33,82,67,5,black);oval(c,25,39,43,57,gold);box(c,51,40,75,44,2,gold);box(c,51,49,69,53,2,gold);break;
+                case 8:
+                    for(int i=0;i<3;i++){q.setStyle(Paint.Style.STROKE);q.setStrokeWidth(4-i);q.setColor(i==0?gold:light);c.drawRoundRect(new android.graphics.RectF(25+i*6,13+i*5,75-i*6,76-i*5),7,7,q);}q.setStyle(Paint.Style.FILL);
+                    android.graphics.Path star=new android.graphics.Path();star.moveTo(50,12);star.lineTo(59,39);star.lineTo(82,49);star.lineTo(59,57);star.lineTo(50,83);star.lineTo(41,57);star.lineTo(18,49);star.lineTo(41,39);star.close();color(gold);c.drawPath(star,q);break;
+            }
+            c.restore();
+        }
     }
 
     private void showHome(){
