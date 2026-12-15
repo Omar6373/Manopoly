@@ -27,6 +27,9 @@ import java.io.FileOutputStream;
 public class MainActivity extends Activity {
     private final int BG=Color.rgb(8,9,11), PANEL=Color.rgb(20,21,24), GOLD=Color.rgb(220,181,94), MUTED=Color.rgb(157,157,160);
     private LinearLayout root; private boolean guestMode=false; private boolean storeOpen=false; private android.app.AlertDialog activeDialog;
+    private FrameLayout activeStoreStage;
+    private boolean storeTouchTracking=false;
+    private int storeTouchTarget=-1;
     private boolean english=false;
     private String tr(String ar,String en){return english?en:ar;}
     private void loadLanguage(){english=getSharedPreferences("hm_settings",MODE_PRIVATE).getBoolean("english",false);}
@@ -477,7 +480,7 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) { }
                 player.setLooping(true);
                 video.start();
-                addStoreVideoHotspots(stage, player.getVideoWidth(), player.getVideoHeight());
+                activeStoreStage = stage;
             });
             video.setOnCompletionListener(player -> {
                 // Defensive fallback for devices that ignore MediaPlayer looping.
@@ -591,6 +594,7 @@ public class MainActivity extends Activity {
         setStoreImmersive();
         if(storeSelectedCategory==0){
             FrameLayout stage=new FrameLayout(this);
+            activeStoreStage = stage;
             setContentView(stage);
             setStoreImmersive();
             playStoreVideo(stage);
@@ -725,6 +729,76 @@ public class MainActivity extends Activity {
         addBottomNavigation(3);
         if(guestMode){gap(p,5);add(p,txt(tr("وضع الضيف • أنشئ حساباً لحفظ تقدمك","Guest mode • Create an account to save progress"),9,GOLD,false),20);}
         animateScreenIn();
+    }
+
+    // Capture store taps at Activity level. This avoids SurfaceView/VideoView
+    // overlay dispatch differences across Android vendors and screen sizes.
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        if (storeOpen && storeSelectedCategory == 0 && activeStoreStage != null) {
+            int action = event.getActionMasked();
+            if (action == android.view.MotionEvent.ACTION_DOWN) {
+                storeTouchTarget = hitTestStore(event.getRawX(), event.getRawY());
+                storeTouchTracking = storeTouchTarget >= 0;
+                if (storeTouchTracking) return true;
+            } else if (storeTouchTracking) {
+                if (action == android.view.MotionEvent.ACTION_UP) {
+                    int target = storeTouchTarget;
+                    storeTouchTracking = false;
+                    storeTouchTarget = -1;
+                    performStoreTarget(target);
+                } else if (action == android.view.MotionEvent.ACTION_CANCEL) {
+                    storeTouchTracking = false;
+                    storeTouchTarget = -1;
+                }
+                return true;
+            }
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    private int hitTestStore(float rawX, float rawY) {
+        int[] location = new int[2];
+        activeStoreStage.getLocationOnScreen(location);
+        float x = (rawX - location[0]) / Math.max(1f, activeStoreStage.getWidth());
+        float y = (rawY - location[1]) / Math.max(1f, activeStoreStage.getHeight());
+
+        // Top navigation controls; enlarged slightly to cover the complete icons.
+        if (y >= 0.005f && y <= 0.105f && x >= 0.025f && x <= 0.19f) return 100;
+        if (y >= 0.005f && y <= 0.105f && x >= 0.805f && x <= 0.98f) return 101;
+
+        // Three rows, three columns. Coordinates follow the actual portrait artwork.
+        if (y >= 0.155f && y <= 0.345f) {
+            if (x >= 0.025f && x <= 0.345f) return 3; // Chess
+            if (x >= 0.345f && x <= 0.655f) return 2; // Dice
+            if (x >= 0.655f && x <= 0.98f) return 1; // Room backgrounds
+        }
+        if (y >= 0.345f && y <= 0.545f) {
+            if (x >= 0.025f && x <= 0.345f) return 6; // Profile frames
+            if (x >= 0.345f && x <= 0.655f) return 5; // Domino
+            if (x >= 0.655f && x <= 0.98f) return 4; // Board pieces
+        }
+        if (y >= 0.545f && y <= 0.765f) {
+            if (x >= 0.025f && x <= 0.345f) return 9; // Room entry effects
+            if (x >= 0.345f && x <= 0.655f) return 8; // Unique ID
+            if (x >= 0.655f && x <= 0.98f) return 7; // Profile backgrounds
+        }
+        return -1;
+    }
+
+    private void performStoreTarget(int target) {
+        if (target == 100) {
+            storeOpen = false;
+            storeSelectedCategory = 0;
+            activeStoreStage = null;
+            showHome();
+        } else if (target == 101) {
+            storeOpen = false;
+            storeSelectedCategory = 0;
+            activeStoreStage = null;
+            showHome();
+        } else if (target >= 1 && target <= 9) {
+            openStoreCategory(target);
+        }
     }
 
     @Override public void onBackPressed(){
