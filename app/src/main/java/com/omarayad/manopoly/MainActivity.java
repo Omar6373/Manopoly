@@ -476,20 +476,85 @@ public class MainActivity extends Activity {
         }
     }
 
-    // Interactive premium store: nine empty categories, ready for real catalogue assets.
+    // Store image with fully transparent touch zones. The artwork itself remains untouched.
     private int storeSelectedCategory=0;
     private final String[] storeCategories={"خلفيات الغرفة","أغلفة النرد","قطع الشطرنج","قطع مانوبولي والطاولة","قطع الدومينو","إطارات الملف الشخصي","خلفيات الملف الشخصي","المعرف الفريد (ID)","مؤثرات الدخول للغرف"};
+
+    private void setStoreImmersive(){
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        );
+    }
+
+    private void addStoreHotspot(FrameLayout stage,float left,float top,float right,float bottom,Runnable action){
+        View hit=new View(this);
+        hit.setBackgroundColor(Color.TRANSPARENT);
+        hit.setClickable(true);
+        hit.setFocusable(true);
+        hit.setOnClickListener(v->action.run());
+        stage.post(()->{
+            if(stage.getWidth()<=0||stage.getHeight()<=0)return;
+            FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(
+                Math.max(1,(int)(stage.getWidth()*(right-left))),
+                Math.max(1,(int)(stage.getHeight()*(bottom-top)))
+            );
+            lp.leftMargin=(int)(stage.getWidth()*left);
+            lp.topMargin=(int)(stage.getHeight()*top);
+            stage.addView(hit,lp);
+        });
+    }
+
     private void showStore(){
+        setStoreImmersive();
+        if(storeSelectedCategory==0){
+            FrameLayout stage=new FrameLayout(this);
+            stage.setBackgroundColor(Color.BLACK);
+            ImageView artwork=new ImageView(this);
+            try(InputStream in=getAssets().open("store-final-hidden.png")){
+                artwork.setImageBitmap(android.graphics.BitmapFactory.decodeStream(in));
+            }catch(Exception error){
+                Toast.makeText(this,"تعذر تحميل واجهة المتجر",Toast.LENGTH_SHORT).show();
+            }
+            artwork.setScaleType(ImageView.ScaleType.FIT_XY);
+            stage.addView(artwork,new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,FrameLayout.LayoutParams.MATCH_PARENT
+            ));
+
+            // Invisible top controls: back and home.
+            addStoreHotspot(stage,0.035f,0.025f,0.155f,0.085f,()->{storeSelectedCategory=0;showHome();});
+            addStoreHotspot(stage,0.845f,0.025f,0.965f,0.085f,()->{storeSelectedCategory=0;showHome();});
+
+            // First row, right to left: room backgrounds, dice skins, chess pieces.
+            addStoreHotspot(stage,0.665f,0.205f,0.980f,0.355f,()->openStoreCategory(1));
+            addStoreHotspot(stage,0.345f,0.205f,0.655f,0.355f,()->openStoreCategory(2));
+            addStoreHotspot(stage,0.020f,0.205f,0.335f,0.355f,()->openStoreCategory(3));
+
+            // Second row, right to left: board pieces, domino pieces, profile frames.
+            addStoreHotspot(stage,0.665f,0.395f,0.980f,0.555f,()->openStoreCategory(4));
+            addStoreHotspot(stage,0.345f,0.395f,0.655f,0.555f,()->openStoreCategory(5));
+            addStoreHotspot(stage,0.020f,0.395f,0.335f,0.555f,()->openStoreCategory(6));
+
+            // Third row, right to left: profile backgrounds, unique ID, room entry effects.
+            addStoreHotspot(stage,0.665f,0.585f,0.980f,0.745f,()->openStoreCategory(7));
+            addStoreHotspot(stage,0.345f,0.585f,0.655f,0.745f,()->openStoreCategory(8));
+            addStoreHotspot(stage,0.020f,0.585f,0.335f,0.745f,()->openStoreCategory(9));
+            setContentView(stage);
+            return;
+        }
+
         base();
         LinearLayout p=page();
         p.setPadding(dp(13),dp(10),dp(13),dp(18));
-        p.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-            new int[]{Color.rgb(19,10,6),Color.rgb(5,5,6),Color.rgb(13,7,5)}));
-
+        p.setBackground(new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            new int[]{Color.rgb(19,10,6),Color.rgb(5,5,6),Color.rgb(13,7,5)}
+        ));
         LinearLayout header=row();
         TextView back=storeIconButton("‹");
         header.addView(back,new LinearLayout.LayoutParams(dp(46),dp(46)));
-        back.setOnClickListener(v->{storeSelectedCategory=0;showHome();});
+        back.setOnClickListener(v->{storeSelectedCategory=0;showStore();});
         LinearLayout brand=col();brand.setGravity(Gravity.CENTER);
         add(brand,txt(tr("المتجر","STORE"),25,Color.rgb(255,239,218),true),34);
         add(brand,txt("♛  HALA MANOPLY  ♛",11,Color.rgb(239,173,83),true),22);
@@ -497,69 +562,24 @@ public class MainActivity extends Activity {
         TextView home=storeIconButton("⌂");
         header.addView(home,new LinearLayout.LayoutParams(dp(46),dp(46)));
         home.setOnClickListener(v->{storeSelectedCategory=0;showHome();});
-        add(p,header,52);gap(p,13);
+        add(p,header,52);gap(p,18);
 
-        LinearLayout banner=col();banner.setGravity(Gravity.CENTER);
-        banner.setPadding(dp(10),dp(8),dp(10),dp(8));
-        banner.setBackground(raisedSurface(Color.rgb(65,32,12),Color.rgb(20,10,6),Color.rgb(238,145,49),20));
-        add(banner,txt(tr("مكتبة المقتنيات  🛒","COLLECTIBLES LIBRARY  🛒"),20,Color.rgb(255,222,183),true),37);
-        add(banner,txt(tr("تسع فئات — اختر ما تريد تخصيصه","Nine categories — choose what to customize"),12,Color.rgb(232,193,151),false),25);
-        add(p,banner,72);gap(p,18);
-
-        if(storeSelectedCategory==0){
-            int[][] order={{6,1,2},{7,4,3},{8,7,5}};
-            for(int r=0;r<3;r++){
-                LinearLayout shelf=row();
-                for(int col=0;col<3;col++){
-                    final int index= r==0 ? new int[]{0,1,2}[col] : r==1 ? new int[]{3,4,5}[col] : new int[]{6,7,8}[col];
-                    LinearLayout tile=col();tile.setGravity(Gravity.CENTER);
-                    tile.setPadding(dp(5),dp(7),dp(5),dp(7));
-                    tile.setBackground(raisedSurface(Color.rgb(40,25,15),Color.rgb(12,9,8),Color.rgb(157,91,39),17));
-                    tile.setElevation(dp(7));
-                    StoreGoldArt art=new StoreGoldArt(this,index);
-                    add(tile,art,94);
-                    gap(tile,4);
-                    TextView label=txt(storeCategories[index],11,Color.rgb(255,239,219),true);
-                    label.setMinHeight(dp(34));add(tile,label,-2);
-                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(157),1);
-                    lp.setMargins(dp(3),0,dp(3),0);shelf.addView(tile,lp);
-                    tile.setOnClickListener(v->{press3D(v);storeSelectedCategory=index+1;showStore();});
-                }
-                add(p,shelf,160);
-                if(r<2){
-                    LinearLayout divider=row();divider.setGravity(Gravity.CENTER);
-                    View left=new View(this);left.setBackground(shape(Color.rgb(172,91,30),0,2));
-                    divider.addView(left,new LinearLayout.LayoutParams(0,dp(2),1));
-                    add(divider,txt("♛",20,Color.rgb(255,191,91),true),30);
-                    View right=new View(this);right.setBackground(shape(Color.rgb(172,91,30),0,2));
-                    divider.addView(right,new LinearLayout.LayoutParams(0,dp(2),1));
-                    add(p,divider,35);gap(p,5);
-                }
-            }
-            gap(p,12);
-            add(p,txt("HALA MANOPLY",17,Color.rgb(198,128,57),true),30);
-            add(p,txt("ASHURIAN STUDIO",9,MUTED,true),20);
-        }else{
-            int category=storeSelectedCategory-1;
-            LinearLayout bar=row();bar.setGravity(Gravity.CENTER_VERTICAL);
-            TextView catBack=storeIconButton("‹");
-            bar.addView(catBack,new LinearLayout.LayoutParams(dp(42),dp(42)));
-            catBack.setOnClickListener(v->{storeSelectedCategory=0;showStore();});
-            TextView name=txt(storeCategories[category],17,Color.WHITE,true);
-            name.setGravity(english?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-            bar.addView(name,new LinearLayout.LayoutParams(0,dp(42),1));
-            add(p,bar,46);gap(p,12);
-            LinearLayout empty=col();empty.setGravity(Gravity.CENTER);
-            empty.setPadding(dp(18),dp(44),dp(18),dp(44));
-            empty.setBackground(raisedSurface(Color.rgb(34,21,13),Color.rgb(12,9,8),Color.rgb(157,91,39),20));
-            add(empty,txt("✦",38,Color.rgb(255,184,91),true),65);
-            gap(empty,8);
-            add(empty,txt(tr("لا توجد منتجات حالياً","NO PRODUCTS YET"),13,Color.WHITE,true),30);
-            add(empty,txt(tr("ستظهر المقتنيات هنا بعد إضافتها إلى المتجر","Items will appear here after they are added to the store"),11,MUTED,false),44);
-            add(p,empty,-2);
-        }
+        int category=storeSelectedCategory-1;
+        LinearLayout titlePanel=col();titlePanel.setGravity(Gravity.CENTER);
+        titlePanel.setPadding(dp(18),dp(25),dp(18),dp(25));
+        titlePanel.setBackground(raisedSurface(Color.rgb(40,25,15),Color.rgb(12,9,8),Color.rgb(157,91,39),20));
+        add(titlePanel,txt("✦",42,Color.rgb(255,184,91),true),65);
+        add(titlePanel,txt(storeCategories[category],20,Color.WHITE,true),48);
+        add(titlePanel,txt(tr("سيتم عرض المقتنيات المتاحة لهذه الفئة هنا","Available items in this category will appear here"),12,MUTED,false),42);
+        add(p,titlePanel,-2);
         animateScreenIn();
     }
+
+    private void openStoreCategory(int category){
+        storeSelectedCategory=category;
+        showStore();
+    }
+
     private TextView storeIconButton(String symbol){
         TextView t=txt(symbol,29,Color.rgb(255,190,102),true);
         t.setBackground(raisedSurface(Color.rgb(49,25,12),Color.rgb(12,8,6),Color.rgb(214,126,49),13));
@@ -609,6 +629,7 @@ public class MainActivity extends Activity {
     }
 
     private void showHome(){
+        getWindow().getDecorView().setSystemUiVisibility(0);
         base();LinearLayout p=page();p.setPadding(dp(12),dp(8),dp(12),dp(14));
         // Separate compact wallets. Balances are placeholders until server wallet/auth is integrated.
         LinearLayout top=row();top.setPadding(dp(2),dp(3),dp(2),dp(3));
