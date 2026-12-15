@@ -22,6 +22,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Install home background video asset
+        run: |
+          mkdir -p app/src/main/assets
+          cp "lv__20261215154551.mp4" app/src/main/assets/home-background.mp4
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK artifact
