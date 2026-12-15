@@ -224,9 +224,9 @@ public class MainActivity extends Activity {
         nav.setGravity(Gravity.CENTER);
         nav.setPadding(dp(8),dp(12),dp(8),dp(9));
         GradientDrawable navBg=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.rgb(31,32,34),Color.rgb(9,10,12)});
+            new int[]{Color.argb(178,31,32,34),Color.argb(188,9,10,12)});
         navBg.setCornerRadius(dp(25));
-        navBg.setStroke(dp(1),Color.rgb(104,106,111));
+        navBg.setStroke(dp(1),Color.argb(175,160,163,170));
         nav.setBackground(navBg);
         nav.setElevation(dp(10));
 
@@ -371,14 +371,14 @@ public class MainActivity extends Activity {
         add(p,txt(tr("مركز الألعاب","Game Center"),25,Color.WHITE,true),48);
         add(p,txt(tr("اختَر اللعبة التي تريد الدخول إليها","Choose a game to play"),12,MUTED,false),30);gap(p,12);
         LinearLayout r1=row();
-        r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY",tr("مانوبولي","Manopoly"),Color.rgb(218,153,37),()->Toast.makeText(this,tr("مانوبولي — واجهة اللعبة قيد التطوير","Manopoly game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY",tr("مانوبولي","Manopoly"),Color.rgb(218,153,37),()->Toast.makeText(this,tr("مانوبولي — واجهة اللعبة قيد التطوير","Manopoly game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(160),1));
         r1.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r1.addView(lobbyTile("Screenshot_20261214-220851~5.jpg","DOMINO",tr("دومينو","Domino"),Color.rgb(23,151,197),()->Toast.makeText(this,tr("الدومينو — واجهة اللعبة قيد التطوير","Domino game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(lobbyTile("Screenshot_20261214-220851~5.jpg","DOMINO",tr("دومينو","Domino"),Color.rgb(23,151,197),()->Toast.makeText(this,tr("الدومينو — واجهة اللعبة قيد التطوير","Domino game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(160),1));
         add(p,r1,184);gap(p,10);
         LinearLayout r2=row();
-        r2.addView(lobbyTile("Screenshot_20261214-220851~3.jpg","TABLE",tr("الطاولة","Table"),Color.rgb(36,151,76),()->Toast.makeText(this,tr("الطاولة — واجهة اللعبة قيد التطوير","Table game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(lobbyTile("Screenshot_20261214-220851~3.jpg","TABLE",tr("الطاولة","Table"),Color.rgb(36,151,76),()->Toast.makeText(this,tr("الطاولة — واجهة اللعبة قيد التطوير","Table game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(160),1));
         r2.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r2.addView(lobbyTile("Screenshot_20261214-220851~2.jpg","CHESS",tr("الشطرنج","Chess"),Color.rgb(139,82,177),()->Toast.makeText(this,tr("الشطرنج — واجهة اللعبة قيد التطوير","Chess game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(lobbyTile("Screenshot_20261214-220851~2.jpg","CHESS",tr("الشطرنج","Chess"),Color.rgb(139,82,177),()->Toast.makeText(this,tr("الشطرنج — واجهة اللعبة قيد التطوير","Chess game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(160),1));
         add(p,r2,184);gap(p,12);
         add(p,txt(tr("أربع ألعاب — منصة واحدة","Four games — one platform"),11,MUTED,false),24);
         addBottomNavigation(3);
@@ -389,12 +389,14 @@ public class MainActivity extends Activity {
     }
     private LinearLayout lobbyTile(String asset,String title,String sub,int color,Runnable action){
         LinearLayout tile=col();tile.setGravity(Gravity.CENTER);tile.setPadding(dp(8),dp(8),dp(8),dp(10));
+        int darker=blend(color,0.60f);
         GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{color,blend(color,0.78f)});
-        bg.setCornerRadius(dp(24));bg.setStroke(dp(1),Color.argb(190,255,255,255));tile.setBackground(bg);tile.setElevation(dp(7));
+            new int[]{Color.argb(174,Color.red(color),Color.green(color),Color.blue(color)),
+                Color.argb(188,Color.red(darker),Color.green(darker),Color.blue(darker))});
+        bg.setCornerRadius(dp(24));bg.setStroke(dp(1),Color.argb(175,255,255,255));tile.setBackground(bg);tile.setElevation(dp(4));
         ImageView art=new ImageView(this);art.setImageBitmap(assetBitmap(asset));art.setScaleType(ImageView.ScaleType.CENTER_CROP);
         art.setBackground(shape(Color.WHITE,Color.rgb(245,239,222),17));art.setClipToOutline(true);art.setElevation(dp(3));
-        LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,dp(116));tile.addView(art,ap);
+        LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,dp(104));tile.addView(art,ap);
         // Gentle independent artwork float; card frame and labels remain still.
         ObjectAnimator floatArt=ObjectAnimator.ofFloat(art,View.TRANSLATION_Y,0f,-dp(3),0f);
         floatArt.setDuration(2800);floatArt.setRepeatCount(ValueAnimator.INFINITE);floatArt.setRepeatMode(ValueAnimator.RESTART);floatArt.setInterpolator(new AccelerateDecelerateInterpolator());floatArt.start();
@@ -407,7 +409,7 @@ public class MainActivity extends Activity {
     private LinearLayout walletPill(String amount,boolean diamonds){
         LinearLayout pill=row();pill.setGravity(Gravity.CENTER_VERTICAL);
         pill.setPadding(dp(5),0,dp(7),0);
-        pill.setBackground(shape(Color.rgb(23,25,29),Color.rgb(86,78,62),12));
+        pill.setBackground(shape(Color.argb(190,23,25,29),Color.argb(185,86,78,62),12));
         TextView plus=txt("+",16,Color.rgb(18,19,21),true);
         plus.setBackground(shape(diamonds?Color.rgb(93,174,235):GOLD,0,20));
         LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(23),dp(23));
@@ -685,10 +687,59 @@ public class MainActivity extends Activity {
         }
     }
 
+    private VideoView homeBackgroundVideo;
+
+    private void baseHomeWithVideoBackground(){
+        FrameLayout host=new FrameLayout(this);
+        host.setBackgroundColor(Color.BLACK);
+        FullscreenVideoView video=new FullscreenVideoView(this);
+        homeBackgroundVideo=video;
+        video.setZOrderOnTop(false);
+        host.addView(video,new FrameLayout.LayoutParams(-1,-1));
+        View readabilityShade=new View(this);
+        readabilityShade.setBackgroundColor(Color.argb(42,0,0,0));
+        host.addView(readabilityShade,new FrameLayout.LayoutParams(-1,-1));
+        root=col();
+        root.setBackgroundColor(Color.TRANSPARENT);
+        root.setClipChildren(false);
+        root.setClipToPadding(false);
+        ScrollView sc=new ScrollView(this);
+        sc.setFillViewport(true);
+        sc.setBackgroundColor(Color.TRANSPARENT);
+        LinearLayout p=col();
+        p.setBackgroundColor(Color.TRANSPARENT);
+        p.setPadding(dp(20),dp(18),dp(20),dp(24));
+        sc.addView(p);
+        root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+        host.addView(root,new FrameLayout.LayoutParams(-1,-1));
+        setContentView(host);
+        root.setTag(p);
+        try{
+            File clip=copyStoreAssetToCache("home-background.mp4");
+            video.setOnPreparedListener(player->{
+                try{player.setVideoScalingMode(MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING);}
+                catch(Exception ignored){}
+                player.setLooping(true);
+                player.setVolume(0f,0f);
+                video.start();
+            });
+            video.setOnCompletionListener(player->{video.seekTo(0);video.start();});
+            video.setOnErrorListener((player,what,extra)->{
+                Toast.makeText(this,"تعذر تشغيل خلفية الواجهة",Toast.LENGTH_SHORT).show();
+                return true;
+            });
+            video.setVideoPath(clip.getAbsolutePath());
+        }catch(Exception error){
+            Toast.makeText(this,"تعذر تحميل خلفية الواجهة",Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void showHome(){
         storeOpen=false;
+        activeStoreStage=null;
         getWindow().getDecorView().setSystemUiVisibility(0);
-        base();LinearLayout p=page();p.setPadding(dp(12),dp(8),dp(12),dp(14));
+        baseHomeWithVideoBackground();
+        LinearLayout p=page();p.setPadding(dp(12),dp(8),dp(12),dp(14));
         // Separate compact wallets. Balances are placeholders until server wallet/auth is integrated.
         LinearLayout top=row();top.setPadding(dp(2),dp(3),dp(2),dp(3));
         TextView settings=txt("⚙",19,Color.rgb(205,210,218),true);
@@ -707,25 +758,25 @@ public class MainActivity extends Activity {
         gold.setOnClickListener(v->showWalletShop());
         add(p,top,42);gap(p,12);
         // Main brand panel.
-        LinearLayout hero=col();hero.setGravity(Gravity.CENTER);hero.setPadding(dp(12),dp(12),dp(12),dp(12));
-        GradientDrawable hb=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{Color.rgb(52,40,23),Color.rgb(20,20,18),Color.rgb(9,11,12)});
-        hb.setCornerRadius(dp(23));hb.setStroke(dp(1),Color.rgb(177,137,70));hero.setBackground(hb);hero.setElevation(dp(12));
+        // Floating brand lockup: preserve the logo and both text lines, remove only its panel.
+        LinearLayout hero=col();hero.setGravity(Gravity.CENTER);
+        hero.setPadding(0,dp(8),0,dp(8));
+        hero.setBackgroundColor(Color.TRANSPARENT);
         logo(hero,112);add(hero,txt("HALA MANOPLY",20,Color.WHITE,true),32);
         add(hero,txt("ASHURIAN STUDIO  •  SOCIAL GAMES",8,GOLD,true),20);
         add(p,hero,180);breathe(hero,250);gap(p,14);
         add(p,txt(tr("اختر لعبتك","Choose a game"),18,Color.WHITE,true),30);
         add(p,txt(tr(tr("أربع تجارب — عالم واحد","Four experiences — one world"),"Four games — one world"),10,MUTED,false),20);gap(p,8);
         LinearLayout r1=row();
-        r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY",tr("مانوبولي","Manopoly"),Color.rgb(218,153,37),()->Toast.makeText(this,tr("مانوبولي — واجهة اللعبة قيد التطوير","Manopoly game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r1.addView(lobbyTile("Screenshot_20261214-220851~4.jpg","MANOPOLY",tr("مانوبولي","Manopoly"),Color.rgb(218,153,37),()->Toast.makeText(this,tr("مانوبولي — واجهة اللعبة قيد التطوير","Manopoly game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(160),1));
         r1.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r1.addView(lobbyTile("Screenshot_20261214-220851~5.jpg","DOMINO",tr("دومينو","Domino"),Color.rgb(23,151,197),()->Toast.makeText(this,tr("الدومينو — واجهة اللعبة قيد التطوير","Domino game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
-        add(p,r1,184);reveal(r1,100);gap(p,10);
+        r1.addView(lobbyTile("Screenshot_20261214-220851~5.jpg","DOMINO",tr("دومينو","Domino"),Color.rgb(23,151,197),()->Toast.makeText(this,tr("الدومينو — واجهة اللعبة قيد التطوير","Domino game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(160),1));
+        add(p,r1,160);reveal(r1,100);gap(p,9);
         LinearLayout r2=row();
-        r2.addView(lobbyTile("Screenshot_20261214-220851~3.jpg","TABLE",tr("الطاولة","Table"),Color.rgb(36,151,76),()->Toast.makeText(this,tr("الطاولة — واجهة اللعبة قيد التطوير","Table game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
+        r2.addView(lobbyTile("Screenshot_20261214-220851~3.jpg","TABLE",tr("الطاولة","Table"),Color.rgb(36,151,76),()->Toast.makeText(this,tr("الطاولة — واجهة اللعبة قيد التطوير","Table game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(160),1));
         r2.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));
-        r2.addView(lobbyTile("Screenshot_20261214-220851~2.jpg","CHESS",tr("الشطرنج","Chess"),Color.rgb(139,82,177),()->Toast.makeText(this,tr("الشطرنج — واجهة اللعبة قيد التطوير","Chess game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(184),1));
-        add(p,r2,184);reveal(r2,220);gap(p,14);
+        r2.addView(lobbyTile("Screenshot_20261214-220851~2.jpg","CHESS",tr("الشطرنج","Chess"),Color.rgb(139,82,177),()->Toast.makeText(this,tr("الشطرنج — واجهة اللعبة قيد التطوير","Chess game screen is under development"),0).show()),new LinearLayout.LayoutParams(0,dp(160),1));
+        add(p,r2,160);reveal(r2,220);gap(p,10);
         addBottomNavigation(3);
         if(guestMode){gap(p,5);add(p,txt(tr("وضع الضيف • أنشئ حساباً لحفظ تقدمك","Guest mode • Create an account to save progress"),9,GOLD,false),20);}
         animateScreenIn();
