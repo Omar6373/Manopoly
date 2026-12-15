@@ -17,8 +17,12 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.animation.AlphaAnimation;
 import android.widget.*;
+import android.widget.VideoView;
+import android.media.MediaPlayer;
 import android.text.InputType;
 import java.io.InputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 
 public class MainActivity extends Activity {
     private final int BG=Color.rgb(8,9,11), PANEL=Color.rgb(20,21,24), GOLD=Color.rgb(220,181,94), MUTED=Color.rgb(157,157,160);
@@ -430,6 +434,48 @@ public class MainActivity extends Activity {
         animateScreenIn();
     }
 
+    // Store intro: play the supplied clip once, then reveal the actual store screen.
+    // The companion still image is bundled as a hidden resource and is never displayed separately.
+    private File copyStoreAssetToCache(String assetName) throws Exception {
+        File target = new File(getCacheDir(), assetName);
+        try (InputStream in = getAssets().open(assetName);
+             FileOutputStream out = new FileOutputStream(target)) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+            out.flush();
+        }
+        return target;
+    }
+
+    private void openStoreWithIntro() {
+        FrameLayout intro = new FrameLayout(this);
+        intro.setBackgroundColor(Color.BLACK);
+        VideoView video = new VideoView(this);
+        intro.addView(video, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+        setContentView(intro);
+
+        video.setOnPreparedListener(player -> {
+            player.setLooping(false);
+            video.start();
+        });
+        video.setOnCompletionListener(player -> showStore());
+        video.setOnErrorListener((player, what, extra) -> {
+            showStore();
+            return true;
+        });
+
+        try {
+            File clip = copyStoreAssetToCache("store-intro.mp4");
+            video.setVideoPath(clip.getAbsolutePath());
+        } catch (Exception error) {
+            showStore();
+        }
+    }
+
     // Interactive premium store: nine empty categories, ready for real catalogue assets.
     private int storeSelectedCategory=0;
     private final String[] storeCategories={"خلفيات الغرفة","أغلفة النرد","قطع الشطرنج","قطع مانوبولي والطاولة","قطع الدومينو","إطارات الملف الشخصي","خلفيات الملف الشخصي","المعرف الفريد (ID)","مؤثرات الدخول للغرف"};
@@ -571,7 +617,7 @@ public class MainActivity extends Activity {
         settings.setOnClickListener(v->showSettingsDialog());
         TextView shop=txt("🛒",17,GOLD,true);
         top.addView(shop,new LinearLayout.LayoutParams(dp(34),dp(38)));
-        shop.setOnClickListener(v->showStore());
+        shop.setOnClickListener(v->openStoreWithIntro());
         LinearLayout diamond=walletPill("0",true);
         LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(0,dp(36),1f);
         dlp.setMargins(dp(3),0,dp(3),0);top.addView(diamond,dlp);
